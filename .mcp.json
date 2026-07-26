@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "21st": {
+    "serpapi": {
       "type": "http",
-      "url": "https://21st.dev/api/mcp",
+      "url": "https://mcp.serpapi.com/mcp",
       "headers": {
-        "x-api-key": "${API_KEY_21ST}"
+        "Authorization": "Bearer ${SERPAPI_API_KEY}"
       }
     }
   }

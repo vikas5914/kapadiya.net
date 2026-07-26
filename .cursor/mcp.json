@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "serpapi": {
+      "url": "https://mcp.serpapi.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:SERPAPI_API_KEY}"
+      }
+    }
+  }
+}
