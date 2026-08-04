@@ -1,0 +1,190 @@
+---
+title: "Enable Touch ID for sudo on macOS"
+seoTitle: "Enable Touch ID for sudo on macOS (sudo_local, Terminal)"
+description: "How to enable Touch ID for sudo in Terminal on macOS. Use /etc/pam.d/sudo_local so it survives OS updates, verify with sudo -k, and fix tmux when fingerprint auth fails."
+date: "2026-08-04"
+readTime: "6 min"
+category: "Developer Tools"
+tags:
+  [
+    "macOS",
+    "Touch ID",
+    "sudo",
+    "PAM",
+    "sudo_local",
+    "Terminal",
+    "fingerprint",
+    "Sonoma",
+    "Sequoia",
+    "tmux",
+    "iTerm2",
+    "pam_tid",
+  ]
+featured: true
+slug: "macos-touch-id-sudo"
+excerpt: "Enable Touch ID for sudo in Terminal with sudo_local — the setup that survives macOS updates. Includes verify steps and the tmux fix."
+---
+
+If you live in Terminal (or iTerm, Ghostty, WezTerm…), `sudo` is a constant tax. You know the password. You still type it. Or you paste it. Or you fat-finger it and type it again.
+
+Touch ID already unlocks the machine and approves App Store installs. It can authenticate `sudo` too — use your fingerprint instead of the password, with password still as fallback — and the whole setup takes about a minute.
+
+Omar Shahine ([@OmarShahine](https://x.com/OmarShahine)) laid out the modern path clearly: use Apple’s drop-in file, not the base `sudo` PAM config older guides still edit.
+
+<Tweet id="2083750651482554421" />
+
+This post is that idea in my own words: how to enable Touch ID for `sudo` on macOS, why `sudo_local` matters, how to verify it, and what to do when Touch ID for sudo is not working (especially inside tmux).
+
+## Requirements
+
+- A recent macOS release with `/etc/pam.d/sudo_local.template`
+- A Mac with Touch ID
+- An admin account
+
+No reboot. The password path does not go away.
+
+## Why not edit `/etc/pam.d/sudo`?
+
+Older write-ups tell you to open `/etc/pam.d/sudo` and add a `pam_tid.so` line. That works — until the next macOS update rewrites the file and your change is gone.
+
+On current macOS releases, `sudo` includes a local drop-in:
+
+```bash
+cat /etc/pam.d/sudo
+```
+
+You want a line like this near the top of the auth stack:
+
+```text
+auth       include        sudo_local
+```
+
+That include is the whole point. Your custom rules live in `/etc/pam.d/sudo_local`. Apple can refresh the base `sudo` file; your local file is meant to stay.
+
+If `include sudo_local` is missing, you are on an older PAM layout and should not follow this file path blindly.
+
+## Enable Touch ID with the Apple template
+
+Apple ships a template with the right line commented out:
+
+```bash
+cat /etc/pam.d/sudo_local.template
+```
+
+Typical contents:
+
+```text
+# sudo_local: local config file which survives system update and is included for sudo
+# uncomment following line to enable Touch ID for sudo
+#auth       sufficient     pam_tid.so
+```
+
+If `/etc/pam.d/sudo_local` does not exist yet, that is normal. Create it by copying the template and uncommenting the auth line:
+
+```bash
+sudo sed 's/^#auth/auth/' /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local
+```
+
+Confirm what landed:
+
+```bash
+cat /etc/pam.d/sudo_local
+```
+
+You want a single active auth rule (comments above it are fine):
+
+```text
+auth       sufficient     pam_tid.so
+```
+
+`sufficient` is the important control word. A successful Touch ID match succeeds auth and stops that part of the stack. A failed or cancelled prompt does **not** lock you out — PAM continues to the normal password check.
+
+## Prove it works
+
+Force a fresh prompt (clear any cached credentials), then run a no-op as root:
+
+```bash
+sudo -k; sudo true && echo ok
+```
+
+Touch the sensor. You should see `ok`.
+
+Skip `sudo -k` and you may not get a prompt at all — the previous `sudo` credentials can still be valid.
+
+If Touch ID still does not appear, open a fresh Terminal tab or window and test again. Cached credentials and a stuck session are the usual false negatives.
+
+## Touch ID for sudo not working?
+
+Work through this before rewriting files at random:
+
+1. **Wrong file.** If you only edited `/etc/pam.d/sudo`, an OS update may have wiped it. Prefer `sudo_local` (above).
+2. **Missing include.** `cat /etc/pam.d/sudo` must show `auth include sudo_local`.
+3. **Commented line.** `sudo_local` must have an uncommented `auth sufficient pam_tid.so`.
+4. **Credential cache.** Always retest with `sudo -k` first.
+5. **Multiplexer.** Inside tmux or screen, you almost always need `pam-reattach` (next section). Plain Terminal often works without it.
+6. **Remote shell.** SSH into another host never uses your Mac’s Touch ID for that remote `sudo`.
+
+## tmux and screen: pam-reattach
+
+Inside tmux or screen, Touch ID for `sudo` often does nothing even when `sudo_local` looks correct — a common “Touch ID sudo not working” report. The session is detached from the bootstrap namespace Touch ID needs.
+
+Install the reattach helper:
+
+```bash
+brew install pam-reattach
+```
+
+Then put **reattach above** Touch ID in `/etc/pam.d/sudo_local`. Order is not decorative — PAM walks the file top to bottom.
+
+**Apple Silicon (Homebrew default):**
+
+```text
+auth       optional       /opt/homebrew/lib/pam/pam_reattach.so
+auth       sufficient     pam_tid.so
+```
+
+**Intel Macs** (Homebrew under `/usr/local`):
+
+```text
+auth       optional       /usr/local/lib/pam/pam_reattach.so
+auth       sufficient     pam_tid.so
+```
+
+If those two lines are reversed, the file can look “right” and still never present Touch ID from a multiplexed shell.
+
+Edit carefully — you need an existing admin session (or a password that still works) to fix a broken PAM file. Make one change, retest with `sudo -k; sudo true`, then move on.
+
+## Agents cannot finish this for you
+
+Coding agents can read `/etc/pam.d` and draft the exact command, but they usually run without a real TTY. `sudo` has nowhere to prompt them, so the write has to come from your terminal (or your IDE’s “run in my shell” path).
+
+Hand an agent a tight instruction if you want the setup reviewed first: use `sudo_local` (not `sudo`), check existing files, print the command for you to run, and include pam-reattach line order if you use tmux. You still paste and execute the write yourself.
+
+## Quick checklist: enable Touch ID for sudo
+
+1. Confirm `auth include sudo_local` in `/etc/pam.d/sudo` and that `/etc/pam.d/sudo_local.template` exists.
+2. Create `/etc/pam.d/sudo_local` from the template with `auth sufficient pam_tid.so` uncommented.
+3. Test with `sudo -k; sudo true && echo ok` and touch the sensor.
+4. If you use tmux/screen: install `pam-reattach` and list it **above** `pam_tid.so`.
+5. Keep typing your password when the sensor is covered, wet, or unavailable — fallback stays intact.
+6. Expect this to work only for local `sudo` on the Mac itself, not for SSH sessions into another machine.
+
+## Takeaway
+
+The best durable way to enable Touch ID for `sudo` on macOS is not a one-line edit of `/etc/pam.d/sudo` (that is what many older “enable Touch ID for sudo” tips still show). It is Apple’s drop-in at `/etc/pam.d/sudo_local`, one uncommented `pam_tid.so` line, a hard test with `sudo -k`, and `pam-reattach` if your shell lives inside tmux.
+
+One command to start:
+
+```bash
+sudo sed 's/^#auth/auth/' /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local
+```
+
+Then prove it:
+
+```bash
+sudo -k; sudo true && echo ok
+```
+
+---
+
+**Reference:** Omar Shahine ([@OmarShahine](https://x.com/OmarShahine)) — [original post](https://x.com/OmarShahine/status/2083750651482554421).
