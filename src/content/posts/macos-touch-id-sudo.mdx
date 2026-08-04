@@ -3,6 +3,7 @@ title: "Enable Touch ID for sudo on macOS"
 seoTitle: "Enable Touch ID for sudo on macOS (sudo_local, Terminal)"
 description: "How to enable Touch ID for sudo in Terminal on macOS. Use /etc/pam.d/sudo_local so it survives OS updates, verify with sudo -k, and fix tmux when fingerprint auth fails."
 date: "2026-08-04"
+updated: "2026-08-05"
 readTime: "6 min"
 category: "Developer Tools"
 tags:
@@ -19,10 +20,12 @@ tags:
     "tmux",
     "iTerm2",
     "pam_tid",
+    "Mole",
+    "mo touchid",
   ]
 featured: true
 slug: "macos-touch-id-sudo"
-excerpt: "Enable Touch ID for sudo in Terminal with sudo_local — the setup that survives macOS updates. Includes verify steps and the tmux fix."
+excerpt: "Enable Touch ID for sudo in Terminal with sudo_local — or one command via Mole. Survives macOS updates; includes tmux fix."
 ---
 
 If you live in Terminal (or iTerm, Ghostty, WezTerm…), `sudo` is a constant tax. You know the password. You still type it. Or you paste it. Or you fat-finger it and type it again.
@@ -33,7 +36,7 @@ Omar Shahine ([@OmarShahine](https://x.com/OmarShahine)) laid out the modern pat
 
 <Tweet id="2083750651482554421" />
 
-This post is that idea in my own words: how to enable Touch ID for `sudo` on macOS, why `sudo_local` matters, how to verify it, and what to do when Touch ID for sudo is not working (especially inside tmux).
+This post is that idea in my own words: a one-command shortcut if you already use Mole, then the manual `sudo_local` path so you know what actually changed, plus what to do when Touch ID for sudo is not working (especially inside tmux).
 
 ## Requirements
 
@@ -42,6 +45,42 @@ This post is that idea in my own words: how to enable Touch ID for `sudo` on mac
 - An admin account
 
 No reboot. The password path does not go away.
+
+## Quick way: Mole (`mo touchid`)
+
+Nick Taylor ([@nickytonline](https://x.com/nickytonline)) pointed out a shortcut on Omar’s thread: if you use [Mole](https://github.com/tw93/Mole) (the `mo` CLI), Touch ID for `sudo` is one command.
+
+<Tweet id="2083787965902319876" />
+
+Install Mole (Homebrew is the straightforward path):
+
+```bash
+brew install mole
+```
+
+Or with the project’s installer:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/tw93/mole/main/install.sh | bash
+```
+
+Then:
+
+```bash
+mo touchid
+```
+
+That is it. Mole configures Touch ID for `sudo` for you (still expect a password/Touch ID prompt when it needs admin). Nick covers the same shortcut in his [One Tip a Week](https://one-tip-a-week.beehiiv.com/p/one-tip-a-week-free-up-95gb-on-your-mac) write-up.
+
+Always verify the result yourself:
+
+```bash
+sudo -k; sudo true && echo ok
+```
+
+Touch the sensor. You should see `ok`.
+
+Mole is optional. If you prefer zero extra tooling — or you want to see the exact PAM drop-in — use the manual steps below. Same end state: `/etc/pam.d/sudo_local` with `pam_tid.so`.
 
 ## Why not edit `/etc/pam.d/sudo`?
 
@@ -63,7 +102,9 @@ That include is the whole point. Your custom rules live in `/etc/pam.d/sudo_loca
 
 If `include sudo_local` is missing, you are on an older PAM layout and should not follow this file path blindly.
 
-## Enable Touch ID with the Apple template
+## Manual way: enable Touch ID with the Apple template
+
+Skip this if `mo touchid` already did the job and your verify step printed `ok`. Useful when you want the durable setup without installing Mole, or you need to debug what is on disk.
 
 Apple ships a template with the right line commented out:
 
@@ -162,18 +203,27 @@ Hand an agent a tight instruction if you want the setup reviewed first: use `sud
 
 ## Quick checklist: enable Touch ID for sudo
 
-1. Confirm `auth include sudo_local` in `/etc/pam.d/sudo` and that `/etc/pam.d/sudo_local.template` exists.
-2. Create `/etc/pam.d/sudo_local` from the template with `auth sufficient pam_tid.so` uncommented.
-3. Test with `sudo -k; sudo true && echo ok` and touch the sensor.
-4. If you use tmux/screen: install `pam-reattach` and list it **above** `pam_tid.so`.
-5. Keep typing your password when the sensor is covered, wet, or unavailable — fallback stays intact.
-6. Expect this to work only for local `sudo` on the Mac itself, not for SSH sessions into another machine.
+1. **Fast path:** install [Mole](https://github.com/tw93/Mole) and run `mo touchid`, **or** do the manual `sudo_local` steps below.
+2. Confirm `auth include sudo_local` in `/etc/pam.d/sudo` and that `/etc/pam.d/sudo_local.template` exists.
+3. Create `/etc/pam.d/sudo_local` from the template with `auth sufficient pam_tid.so` uncommented (Mole does this for you).
+4. Test with `sudo -k; sudo true && echo ok` and touch the sensor.
+5. If you use tmux/screen: install `pam-reattach` and list it **above** `pam_tid.so`.
+6. Keep typing your password when the sensor is covered, wet, or unavailable — fallback stays intact.
+7. Expect this to work only for local `sudo` on the Mac itself, not for SSH sessions into another machine.
 
 ## Takeaway
 
-The best durable way to enable Touch ID for `sudo` on macOS is not a one-line edit of `/etc/pam.d/sudo` (that is what many older “enable Touch ID for sudo” tips still show). It is Apple’s drop-in at `/etc/pam.d/sudo_local`, one uncommented `pam_tid.so` line, a hard test with `sudo -k`, and `pam-reattach` if your shell lives inside tmux.
+If you already run Mole, the shortest path is `mo touchid`. If you want the durable setup with no extra tool, skip the one-line edit of `/etc/pam.d/sudo` that older guides still show. Prefer Apple’s drop-in at `/etc/pam.d/sudo_local`, one uncommented `pam_tid.so` line, a hard test with `sudo -k`, and `pam-reattach` if your shell lives inside tmux.
 
-One command to start:
+Fast path:
+
+```bash
+brew install mole
+mo touchid
+sudo -k; sudo true && echo ok
+```
+
+Manual one-liner:
 
 ```bash
 sudo sed 's/^#auth/auth/' /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local
@@ -187,4 +237,4 @@ sudo -k; sudo true && echo ok
 
 ---
 
-**Reference:** Omar Shahine ([@OmarShahine](https://x.com/OmarShahine)) — [original post](https://x.com/OmarShahine/status/2083750651482554421).
+**References:** Omar Shahine ([@OmarShahine](https://x.com/OmarShahine)) — [original post](https://x.com/OmarShahine/status/2083750651482554421). Nick Taylor ([@nickytonline](https://x.com/nickytonline)) — [Mole / `mo touchid` reply](https://x.com/nickytonline/status/2083787965902319876) and [One Tip a Week](https://one-tip-a-week.beehiiv.com/p/one-tip-a-week-free-up-95gb-on-your-mac). [Mole](https://github.com/tw93/Mole) by [tw93](https://github.com/tw93).
