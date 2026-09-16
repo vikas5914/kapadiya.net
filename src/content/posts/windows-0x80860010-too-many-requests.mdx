@@ -1,0 +1,144 @@
+---
+title: "Fix “This App Made Too Many Requests” (0x80860010) on Windows"
+seoTitle: "Fix Error 0x80860010 “This App Made Too Many Requests” on Windows 11"
+description: "Error 0x80860010 “This app made too many requests. Press Retry to continue.” when signing into a Microsoft account in Edge, the Store, or Xbox. The cause is a corrupt cached credential. Clear it with cmdkey and reboot."
+date: "2026-09-11"
+readTime: "6 min"
+category: "Developer Tools"
+tags:
+  [
+    "Windows",
+    "Windows 11",
+    "0x80860010",
+    "too many requests",
+    "Microsoft account",
+    "Credential Manager",
+    "cmdkey",
+    "Microsoft Edge",
+    "Microsoft Store",
+    "Xbox",
+    "0x8007000e",
+    "0x80004005",
+    "sign-in",
+  ]
+featured: true
+slug: "windows-0x80860010-too-many-requests"
+excerpt: "0x80860010 “too many requests” when signing into a Microsoft account is a stale cached credential, not a real rate limit. Clear it with cmdkey, reboot, sign in."
+---
+
+import errorScreenshot from "../../assets/images/error-0x80860010.png";
+
+A friend pinged me last week. Every time he tried to sign into his Microsoft account — in Edge, then the Store, then the Xbox app — Windows threw the same modal:
+
+<Image
+  src={errorScreenshot}
+  alt="Windows error dialog: Something went wrong. This app made too many requests. Press Retry to continue. 0x80860010"
+/>
+
+Written out, the message reads:
+
+```text
+Something went wrong
+This app made too many requests. Press Retry to continue.
+0x80860010
+```
+
+Retry did nothing. Retry again did nothing. He had already reinstalled the app, cleared Edge’s cache, and run the Store troubleshooter. None of it helped, because none of it touched the actual cause.
+
+The fix took about two minutes: clear the cached Microsoft credentials in Windows, then reboot. This post explains why “too many requests” is misleading here, and gives you three ways to clear the credential — a script, a safer targeted script, and a fully manual path.
+
+## Why “too many requests” is the wrong story
+
+`0x80860010` reads like a rate limit, and the message all but tells you to wait it out. That framing sends people down the wrong road — waiting, retrying, reinstalling.
+
+What is really happening: Windows caches your Microsoft account tokens in **Credential Manager**. When one of those cached entries is stale or corrupt, the app keeps presenting the bad token to Microsoft’s sign-in service. The service rejects it, the app immediately retries with the *same* bad token, and after a few loops you trip a throttle. The throttle is real. The token behind it is the problem.
+
+That is why pressing **Retry** makes things worse, not better. Each press feeds the same corrupt credential back into the loop.
+
+<ProTip title="The all-zero correlation ID is a tell">
+  The error often shows a correlation GUID of `ff000000-0000-0000-0000-000000000000`. A request that reaches the service comes back with a real GUID. All zeros means the call failed locally, before it ever got a proper handshake — consistent with a bad cached credential, not a server-side limit.
+</ProTip>
+
+This same corrupt-credential cause shows up under other codes too. If you have seen `0x8007000e` or `0x80004005` while signing into your Microsoft account, the Store, or Xbox, the fix below clears all three.
+
+## The fix: clear cached Microsoft credentials with cmdkey
+
+Windows ships `cmdkey`, a command-line tool for the credential store. You can list every saved credential and delete the stale Microsoft ones. This script does exactly that — it enumerates saved credentials and removes each target.
+
+Create a file named `clear-creds.bat`, paste this in, and save:
+
+```bat
+@echo off
+cmdkey.exe /list > "%TEMP%\List.txt"
+findstr.exe Target "%TEMP%\List.txt" > "%TEMP%\tokensonly.txt"
+FOR /F "tokens=1,2 delims= " %%G IN (%TEMP%\tokensonly.txt) DO cmdkey.exe /delete:%%H
+del "%TEMP%\List.txt" /s /f /q
+del "%TEMP%\tokensonly.txt" /s /f /q
+echo All done
+pause
+```
+
+Double-click it and let it run. Line by line:
+
+1. `cmdkey /list` dumps every saved credential to a temp file.
+2. `findstr Target` keeps only the `Target:` lines — the credential names.
+3. The `FOR` loop reads each target name and runs `cmdkey /delete:` on it.
+4. The two `del` lines clean up the temp files.
+
+**Then reboot.** This step is not optional. Several people — my friend included — cleared the credentials, tried to sign in immediately, and still failed. A restart lets Windows drop the in-memory copies and fetch fresh tokens on next sign-in. After the reboot, sign back into Edge, the Store, or Xbox. It works.
+
+<ProTip title="This script deletes every saved credential, not just Microsoft’s">
+  The loop removes all targets `cmdkey` reports: saved Remote Desktop logins, mapped network-share passwords, and some app credentials, along with the Microsoft ones. Nothing here is destructive — Windows re-prompts and re-saves each as you use it again — but you will re-enter a few passwords. If that matters to you, use the targeted script below instead.
+</ProTip>
+
+## Safer variant: delete only the Microsoft and Xbox credentials
+
+If you would rather not clear unrelated logins, filter the list to the credentials that actually matter for this error. Microsoft account tokens are stored under targets that start with `MicrosoftAccount`, `WindowsLive`, or `XblGrts` (Xbox):
+
+```bat
+@echo off
+for /f "tokens=1,2 delims= " %%G in ('cmdkey /list ^| findstr /I "MicrosoftAccount WindowsLive XblGrts"') do cmdkey /delete:%%H
+echo Done. Reboot, then sign in again.
+pause
+```
+
+Same idea, narrower blast radius. It touches only the account tokens tied to the sign-in loop and leaves your RDP and network-share credentials alone. Reboot afterward, same as before.
+
+If the broad script fixed everything and the targeted one leaves you still stuck on the **Xbox** app specifically, the `XblGrts` entries are the ones to clear — the Xbox app keeps its own grant tokens separate from the main account token.
+
+## No scripts: clear it by hand in Credential Manager
+
+If you would rather see what you are deleting, do it in the GUI. Same outcome, more clicks.
+
+1. Open **Start**, type `Credential Manager`, open it.
+2. Select the **Windows Credentials** tab.
+3. Under **Generic Credentials**, look for entries beginning with:
+   - `MicrosoftAccount:target=...`
+   - `WindowsLive:target=...`
+   - `XblGrts...` (Xbox)
+4. Expand each one and click **Remove**.
+5. Reboot, then sign in again.
+
+Removing these does not delete your Microsoft account or your data. It only clears the local cached tokens, which Windows rebuilds on your next sign-in.
+
+## Quick checklist
+
+1. Sign-in fails with `0x80860010` “This app made too many requests” (or `0x8007000e` / `0x80004005`).
+2. Stop pressing **Retry** — it feeds the loop.
+3. Run `clear-creds.bat` (broad) or the targeted script, or remove the `MicrosoftAccount` / `WindowsLive` / `XblGrts` entries in Credential Manager.
+4. **Reboot.** Do not skip this.
+5. Sign into Edge, the Store, or Xbox again.
+
+## Takeaway
+
+`0x80860010` is not really a rate-limit problem, and no amount of waiting or reinstalling fixes it. A single corrupt token in Credential Manager keeps getting replayed until the sign-in service throttles the app. Clear the cached credentials with `cmdkey`, reboot so Windows forgets the in-memory copies, and sign in fresh.
+
+If you remember one command from this post, make it this:
+
+```bat
+cmdkey /list
+```
+
+That is the credential store the error is stuck on. Once you clear it and reboot, the loop is gone.
+
+Credit where it is due: the `cmdkey` approach comes from [a Reddit comment by u/Fipdo](https://www.reddit.com/r/microsoft/comments/17pt0i9/comment/kpx4gd8/) that has quietly rescued a lot of people since 2023 — and still worked when my friend hit this in 2026.
