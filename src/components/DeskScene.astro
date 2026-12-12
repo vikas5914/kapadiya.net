@@ -1,0 +1,256 @@
+---
+import { Image } from "astro:assets";
+import studio from "@images/desk-studio.webp";
+
+// Both images use the same sources, so the browser downloads the file only once.
+const image = {
+  src: studio,
+  widths: [480, 640, 768, 1024, 1254],
+  sizes: "(max-width: 600px) 85vw, (max-width: 840px) 542px, min(45vw, 673px)",
+  loading: "eager" as const,
+};
+
+// The outline of the seal and its whiskers, in percent of the image. It follows desk-studio.webp.
+const outline =
+  "6.62% 40.26%, 7.02% 38.06%, 7.78% 35.89%, 8.54% 34.27%, 9.84% 32.34%, 11.59% 30.27%, 13.64% 28.39%, 15.85% 26.89%, 18.17% 25.58%, 21.27% 24.38%, 24.36% 23.44%, 27.51% 22.89%, 30.7% 22.73%, 33.9% 22.89%, 37.08% 23.37%, 39.89% 24.05%, 42.71% 25.14%, 45.2% 26.45%, 47.2% 27.98%, 48.74% 29.44%, 50.01% 30.92%, 50.73% 32.35%, 51.69% 34.35%, 52.5% 36.1%, 53.8% 36.4%, 53.8% 40.5%, 53.4% 41%, 53.55% 43.06%, 53.43% 45.47%, 52.79% 48.28%, 51.86% 50.51%, 50.18% 52.32%, 48.84% 53.63%, 47.05% 54.63%, 45.65% 55.02%, 44.26% 54.43%, 42.26% 54.43%, 40.87% 55.02%, 39.47% 56.22%, 37.48% 58.21%, 35.09% 59.61%, 31.9% 60.81%, 28.71% 61.48%, 24.72% 61.8%, 20.73% 61.6%, 17.54% 61.08%, 13.96% 60.21%, 15.1% 58.21%, 15.1% 55.82%, 14.5% 52.23%, 13.7% 48.64%, 12.5% 46.25%, 10.7% 43.7%, 8.6% 41.6%";
+
+// The last four lines of code on the screen: x, y and length in the 1254 px image.
+const codeLines = [
+  [743, 480, 86],
+  [750, 492, 130],
+  [754, 504, 88],
+  [748, 513.5, 72],
+];
+---
+
+<Image
+  {...image}
+  class="desk"
+  alt="Vikas’s seal avatar at a desk with a tiny keyboard and a shelf full of books"
+  fetchpriority="high"
+/>
+<div class="seal" style={`clip-path:polygon(${outline})`} aria-hidden="true">
+  <Image {...image} alt="" />
+  <svg viewBox="0 0 1254 1254">
+    <g class="lid">
+      <path d="M548 428Q566 403 588 434Q568 447 548 428Z" fill="#4c423c"></path>
+      <path d="M548 428Q568 447 588 434" class="lash"></path>
+    </g>
+    <g class="lid far">
+      <ellipse cx="628" cy="416.5" rx="6.5" ry="12" fill="#54443a"></ellipse>
+      <path d="M622 421Q628 431 634 421" class="lash"></path>
+    </g>
+  </svg>
+</div>
+<svg class="extras" viewBox="0 0 1254 1254" aria-hidden="true">
+  {codeLines.map(([x, y, width], i) => (
+    <g transform={`translate(${x} ${y}) rotate(10.7)`}>
+      <rect
+        class="cover"
+        style={`--type:type-${i + 1}`}
+        y="-4.5"
+        width={width}
+        height="10.4"
+        fill="#3c4d4c"
+      />
+      {i === codeLines.length - 1 && (
+        <rect class="cursor" x={width} y="-5" width="6" height="10" fill="#f4f1e4" />
+      )}
+    </g>
+  ))}
+  <g fill="none" stroke="#fffaf0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path class="steam" d="M838 646q-11 -12 0 -24t0 -24t0 -24"></path>
+    <path class="steam" style="animation-delay:2s" d="M864 644q-11 -12 0 -24t0 -24t0 -24"></path>
+    {[0, 1.3, 2.6].map((delay) => (
+      <path class="z" style={`animation-delay:${delay}s`} d="M0 0h14l-14 16h14" stroke-width="4.5" />
+    ))}
+  </g>
+</svg>
+
+<script>
+  const layers = document.querySelectorAll(".seal, .extras");
+  new IntersectionObserver((entries) => {
+    const visible = entries[entries.length - 1].isIntersecting;
+    layers.forEach((layer) => layer.classList.toggle("offscreen", !visible));
+  }).observe(layers[0]);
+</script>
+
+<style>
+  img {
+    width: 100%;
+    height: auto;
+  }
+  .desk {
+    mix-blend-mode: multiply;
+  }
+  .seal,
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  /* The seal grows to hide the still copy below it. A larger scale shows a double edge at the
+     hands and the chair. */
+  .seal {
+    transform-origin: 15% 61%;
+    animation: breathe 6s ease-in-out infinite;
+  }
+  /* One 12s cycle: the eyelids droop, close while the z letters rise, then open for a moment. */
+  .lid {
+    transform: scaleY(0);
+    transform-origin: 568px 416px;
+    animation: doze 12s ease-in-out infinite;
+  }
+  .far {
+    transform-origin: 628px 405px;
+  }
+  .lash {
+    fill: none;
+    stroke: #1c1715;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+  .z {
+    opacity: 0;
+    animation: snore 12s linear infinite;
+  }
+  /* Each cover hides one line of code, then gets shorter to show the line from left to right. */
+  .cover {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: right;
+    animation: var(--type) 12s infinite;
+  }
+  .cursor {
+    animation: cursor 12s step-end infinite;
+  }
+  .steam {
+    opacity: 0;
+    animation: rise 6s ease-in-out infinite;
+  }
+  .offscreen,
+  .offscreen * {
+    animation-play-state: paused;
+  }
+
+  @keyframes breathe {
+    50% {
+      transform: scale(1.005, 1.028);
+    }
+  }
+  @keyframes doze {
+    0%,
+    100% {
+      transform: scaleY(0.4);
+    }
+    12% {
+      transform: scaleY(0.7);
+    }
+    18% {
+      transform: scaleY(0.5);
+    }
+    30%,
+    80% {
+      transform: scaleY(1);
+    }
+    84%,
+    90% {
+      transform: scaleY(0.1);
+    }
+  }
+  @keyframes snore {
+    0%,
+    32% {
+      opacity: 0;
+      transform: translate(642px, 380px) scale(1);
+    }
+    38%,
+    48% {
+      opacity: 0.9;
+    }
+    56%,
+    100% {
+      opacity: 0;
+      transform: translate(650px, 262px) scale(2.3);
+    }
+  }
+  @keyframes type-1 {
+    4%,
+    8% {
+      opacity: 1;
+      transform: none;
+      animation-timing-function: steps(9, end);
+    }
+    22%,
+    100% {
+      opacity: 1;
+      transform: scaleX(0);
+    }
+  }
+  @keyframes type-2 {
+    4%,
+    24% {
+      opacity: 1;
+      transform: none;
+      animation-timing-function: steps(13, end);
+    }
+    42%,
+    100% {
+      opacity: 1;
+      transform: scaleX(0);
+    }
+  }
+  @keyframes type-3 {
+    4%,
+    44% {
+      opacity: 1;
+      transform: none;
+      animation-timing-function: steps(9, end);
+    }
+    57%,
+    100% {
+      opacity: 1;
+      transform: scaleX(0);
+    }
+  }
+  @keyframes type-4 {
+    4%,
+    59% {
+      opacity: 1;
+      transform: none;
+      animation-timing-function: steps(8, end);
+    }
+    70%,
+    100% {
+      opacity: 1;
+      transform: scaleX(0);
+    }
+  }
+  @keyframes cursor {
+    0%,
+    76%,
+    88% {
+      opacity: 0;
+    }
+    70%,
+    82%,
+    94% {
+      opacity: 1;
+    }
+  }
+  @keyframes rise {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    45% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-24px);
+    }
+  }
+</style>

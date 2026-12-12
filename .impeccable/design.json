@@ -27,7 +27,8 @@
     },
     "shadows": [],
     "motion": [
-      { "name": "state", "value": "200ms ease", "purpose": "Pin and table-of-contents state changes." }
+      { "name": "state", "value": "200ms ease", "purpose": "Pin and table-of-contents state changes." },
+      { "name": "desk-scene", "value": "6s and 12s loops", "purpose": "Homepage illustration only: the seal breathes (6s) and dozes off with rising z letters (12s), four code lines type (12s), the coffee steams (6s)." }
     ],
     "breakpoints": [
       { "name": "small", "value": "580px" },
