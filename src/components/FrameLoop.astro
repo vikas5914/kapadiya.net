@@ -84,6 +84,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
     const draw = () => {
       fitCanvas();
       const frame = slider.valueAsNumber;
+      // The slider already announces its value, so only the buttons need the live output.
+      number.ariaLive = document.activeElement === slider ? "off" : "polite";
       number.textContent = String(frame).padStart(2, "0");
       slider.setAttribute("aria-valuetext", `Frame ${frame} of 60`);
       const angle = (tau * (frame - 18)) / 60 + 0.39;
@@ -125,6 +127,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
     slider.addEventListener("input", schedule);
     addEventListener("resize", schedule);
     draw();
+    root?.classList.add("ready");
   }
 </script>
 
@@ -132,6 +135,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
   .frame-loop canvas {
     width: 100%;
     height: auto;
+  }
+  .frame-loop:not(.ready) figcaption {
+    visibility: hidden;
   }
   .frame-loop figcaption {
     display: flex;

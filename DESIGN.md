@@ -142,7 +142,7 @@ All ratios use relative sRGB luminance, rounded to two decimals.
 
 ## 3. Type
 
-- **Anybody** is for titles and for post and project links. **Spline Sans** is for all other text. **Spline Sans Mono** is only for code.
+- **Anybody** is for titles and for post and project links. **Spline Sans** is for all other text, and for the post links on the homepage, so that they stay quieter than the projects. **Spline Sans Mono** is only for code.
 - Use sentence case. Do not use uppercase labels.
 - Titles use weight 600 and tight spacing. The hero is `clamp(44px, 6.65vw, 96px)` at line height 1.05. On phones the homepage hero is `clamp(40px, 13vw, 80px)`. Article titles are smaller, because they are longer.
 - Keep long text near 65 to 75 characters wide.

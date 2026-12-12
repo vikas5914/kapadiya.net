@@ -28,15 +28,15 @@ const posts = (await getPosts()).map(serializePost);
           <li>
             <a class="entry" href={`/blog/${post.slug}/`}>
               <time datetime={post.published}>{formatDate(post.published)}</time>
-              <span class="main">
-                <span class="title" data-post-title>
+              <div class="main">
+                <h2 class="title" data-post-title>
                   {post.title}
-                </span>
-                <span class="excerpt">{post.excerpt}</span>
-                <span class="meta">
+                </h2>
+                <p class="excerpt">{post.excerpt}</p>
+                <p class="meta">
                   {post.readTime} read in {post.category}
-                </span>
-              </span>
+                </p>
+              </div>
             </a>
           </li>
         ))
@@ -95,7 +95,6 @@ const posts = (await getPosts()).map(serializePost);
   }
   .excerpt {
     max-width: 62ch;
-    color: var(--text-muted);
   }
   @media (max-width: 46rem) {
     .blog-index {

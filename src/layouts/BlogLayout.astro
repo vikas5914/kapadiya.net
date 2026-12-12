@@ -152,8 +152,14 @@ const relatedPosts = await getRelatedPosts(slug);
 
 <script>
   // Safari does not let the keyboard reach a scrolling table without a tabindex.
-  for (const table of document.querySelectorAll<HTMLElement>("[data-article-content] table")) {
-    if (table.scrollWidth > table.clientWidth) table.tabIndex = 0;
+  const tableObserver = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      if (target.scrollWidth > target.clientWidth) target.setAttribute("tabindex", "0");
+      else target.removeAttribute("tabindex");
+    }
+  });
+  for (const table of document.querySelectorAll("[data-article-content] table")) {
+    tableObserver.observe(table);
   }
 
   const codeBlocks = document.querySelectorAll<HTMLElement>("[data-article-content] pre");
@@ -298,6 +304,10 @@ const relatedPosts = await getRelatedPosts(slug);
     font-size: var(--label);
     font-weight: var(--strong);
     line-height: 1.3;
+  }
+  .toc a:focus-visible,
+  .prose :global(.article-code-copy:focus-visible) {
+    outline-offset: -3px;
   }
   .toc .sub {
     padding-left: var(--s5);

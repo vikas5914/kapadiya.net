@@ -328,8 +328,7 @@ a:hover .linkout {
 
   a:active,
   button:active,
-  a:hover .linkout,
-  .brand:hover img {
+  a:hover .linkout {
     transform: none;
   }
 }
@@ -449,16 +448,6 @@ a:hover .linkout {
 :where(.prose) hr {
   margin: 2.5em 0;
   border: 0;
-  text-align: center;
-}
-
-:where(.prose) hr::before {
-  content: "";
-  display: block;
-  width: var(--s6);
-  height: 2px;
-  margin-inline: auto;
-  background: var(--line);
 }
 
 :where(.prose) table {

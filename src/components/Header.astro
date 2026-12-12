@@ -42,6 +42,9 @@ const writingCurrent = pathname === "/blog/" ? "page" : isBlog ? "true" : undefi
         nearest = top;
       }
     }
+    // On a tall window the last section cannot scroll up to the line above.
+    const atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    if (atEnd) current = sections.at(-1)?.link;
     for (const { link } of sections) {
       if (link === current) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
@@ -135,6 +138,11 @@ const writingCurrent = pathname === "/blog/" ? "page" : isBlog ? "true" : undefi
     }
     .mast .action {
       font-size: inherit;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .brand:hover img {
+      transform: none;
     }
   }
 </style>
