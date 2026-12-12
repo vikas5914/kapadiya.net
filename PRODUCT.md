@@ -18,12 +18,12 @@ The personal site of Vikas Kapadiya, AI engineer at Shopos AI. It exists to be t
 
 ## Positioning
 
-AI engineer who ships. A decade of shipping on the web, now building AI products at Shopos AI — proof over talk, on every screen.
+AI engineer building agents and LLM tools. A decade of shipping on the web, now building AI products at Shopos AI — proof over talk, on every screen.
 
 ## Conversion & proof
 
 - Primary CTA: visit GitHub and star/browse the projects. Secondary: follow on X/Bluesky.
-- The line a visitor remembers after 10 seconds: "AI engineer who ships."
+- The line a visitor remembers after 10 seconds: "AI engineer building agents and LLM tools."
 - Belief ladder: (1) this is a real builder, not a template site → (2) the work is real and used — starred OSS, a site running on his own tool → (3) the work is relevant to AI/agents now → worth starring and following.
 - Proof on hand: GitHub stars (google-photos-backup 261★, helium-drm-fixer 82★, astro-takumi 32★), the site itself running astro-takumi ("this site runs on it"), and the blog posts.
 
