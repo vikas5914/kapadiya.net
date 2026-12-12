@@ -28,7 +28,7 @@
     "shadows": [],
     "motion": [
       { "name": "state", "value": "200ms ease", "purpose": "Pin and table-of-contents state changes." },
-      { "name": "desk-scene", "value": "4.8s to 9s loops", "purpose": "Homepage illustration only: the seal breathes (4.8s) and blinks (6.4s), one code line types (9s), the coffee steams (5s)." }
+      { "name": "desk-scene", "value": "4s to 9s loops", "purpose": "Homepage illustration only: the seal breathes (4s) and blinks (4.6s), four code lines type (9s), the coffee steams (4s)." }
     ],
     "breakpoints": [
       { "name": "small", "value": "580px" },

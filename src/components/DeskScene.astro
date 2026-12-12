@@ -44,7 +44,7 @@ const codeLines = [
     <g transform={`translate(${x} ${y}) rotate(10.3)`}>
       <rect
         class="cover"
-        style={`animation-name:type-${i + 1}`}
+        style={`--type:type-${i + 1}`}
         y="-4.5"
         width={width}
         height="9"
@@ -104,7 +104,7 @@ const codeLines = [
     opacity: 0;
     transform-box: fill-box;
     transform-origin: right;
-    animation: 9s infinite;
+    animation: var(--type) 9s infinite;
   }
   .cursor {
     animation: cursor 9s step-end infinite;
