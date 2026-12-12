@@ -4,8 +4,8 @@
   "description": "AI engineer at Shopos AI. Agents, LLM tooling, TypeScript, and open source.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#141414",
-  "theme_color": "#141414",
+  "background_color": "#fdfcf5",
+  "theme_color": "#fdfcf5",
   "icons": [
     {
       "src": "/favicon.svg",

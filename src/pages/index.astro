@@ -7,7 +7,7 @@ import DeskLayout from "../layouts/DeskLayout.astro";
 import { metaData, projects, socialLinks } from "../config";
 import { getPosts, serializePost } from "../lib/agentContent";
 
-const posts = (await getPosts()).map(serializePost);
+const posts = (await getPosts()).slice(0, 7).map(serializePost);
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", {
     day: "numeric",
@@ -150,7 +150,7 @@ const pins = [
         </figcaption>
       </figure>
     </section>
-    <div class="strip">
+    <section class="strip" aria-label="Location">
       <span>
         <MapPin size={18} />
         Gandhinagar, India
@@ -158,7 +158,7 @@ const pins = [
       <a href="#projects">
         Things I’ve made <ArrowDown size={18} />
       </a>
-    </div>
+    </section>
     <section id="projects" class="list">
       <h2>Side projects</h2>
       <div>
@@ -200,27 +200,29 @@ const pins = [
     </a>
   </footer>
   <script is:inline>
-    const pins = [...document.querySelectorAll(".pin")];
-    const noteFor = (pin) => document.getElementById(pin.getAttribute("aria-controls"));
-    let active = null;
-    function show(pin) {
-      active = pin;
-      for (const el of pins) {
-        el.setAttribute("aria-expanded", String(el === pin));
-        noteFor(el).hidden = el !== pin;
+    (() => {
+      const pins = [...document.querySelectorAll(".pin")];
+      const noteFor = (pin) => document.getElementById(pin.getAttribute("aria-controls"));
+      let active = null;
+      function show(pin) {
+        active = pin;
+        for (const el of pins) {
+          el.setAttribute("aria-expanded", String(el === pin));
+          noteFor(el).hidden = el !== pin;
+        }
       }
-    }
-    function close() {
-      if (noteFor(active).contains(document.activeElement)) active.focus({ preventScroll: true });
-      show(null);
-    }
-    for (const pin of pins) {
-      pin.onclick = () => show(active === pin ? null : pin);
-      noteFor(pin).querySelector("button").onclick = close;
-    }
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && active) close();
-    });
+      function close() {
+        if (noteFor(active).contains(document.activeElement)) active.focus({ preventScroll: true });
+        show(null);
+      }
+      for (const pin of pins) {
+        pin.onclick = () => show(active === pin ? null : pin);
+        noteFor(pin).querySelector("button").onclick = close;
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && active) close();
+      });
+    })();
   </script>
 </DeskLayout>
 <style>
@@ -336,11 +338,16 @@ const pins = [
     border-radius: 100%;
     transition: background 0.2s;
   }
+  .pin:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
   .pin:hover,
-  .pin:focus-visible,
   .pin[aria-expanded="true"] {
     background: #fff;
     color: #143c30;
+  }
+  .pin:is(:hover, [aria-expanded="true"]):not(:focus-visible) {
     outline-color: var(--orange);
   }
   .pin :global(svg) {
