@@ -33,10 +33,13 @@ const codeLines = [
   <Image {...image} alt="" />
   <svg viewBox="0 0 1254 1254">
     <g class="lid">
-      <path d="M550 429Q566 402 586 434Q568 446 550 429Z" fill="#453c37"></path>
-      <path d="M550 429Q568 446 586 434" fill="none" stroke="#1c1715" stroke-width="2"></path>
+      <path d="M548 428Q566 403 588 434Q568 447 548 428Z" fill="#4c423c"></path>
+      <path d="M548 428Q568 447 588 434" class="lash"></path>
     </g>
-    <ellipse class="lid far" cx="628" cy="416.5" rx="6.5" ry="12" fill="#4a3b31"></ellipse>
+    <g class="lid far">
+      <ellipse cx="628" cy="416.5" rx="6.5" ry="12" fill="#54443a"></ellipse>
+      <path d="M622 421Q628 431 634 421" class="lash"></path>
+    </g>
   </svg>
 </div>
 <svg class="extras" viewBox="0 0 1254 1254" aria-hidden="true">
@@ -55,9 +58,12 @@ const codeLines = [
       )}
     </g>
   ))}
-  <g fill="none" stroke="#fffaf0" stroke-width="6" stroke-linecap="round">
+  <g fill="none" stroke="#fffaf0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
     <path class="steam" d="M838 646q-11 -12 0 -24t0 -24t0 -24"></path>
-    <path class="steam late" d="M864 644q-11 -12 0 -24t0 -24t0 -24"></path>
+    <path class="steam" style="animation-delay:2s" d="M864 644q-11 -12 0 -24t0 -24t0 -24"></path>
+    {[0, 1.3, 2.6].map((delay) => (
+      <path class="z" style={`animation-delay:${delay}s`} d="M0 0h14l-14 16h14" stroke-width="4.5" />
+    ))}
   </g>
 </svg>
 
@@ -89,32 +95,40 @@ const codeLines = [
      hands and the chair. */
   .seal {
     transform-origin: 15% 61%;
-    animation: breathe 4s ease-in-out infinite;
+    animation: breathe 6s ease-in-out infinite;
   }
+  /* One 12s cycle: the eyelids droop, close while the z letters rise, then open for a moment. */
   .lid {
     transform: scaleY(0);
     transform-origin: 568px 416px;
-    animation: blink 4.6s ease-in-out infinite;
+    animation: doze 12s ease-in-out infinite;
   }
   .far {
     transform-origin: 628px 405px;
+  }
+  .lash {
+    fill: none;
+    stroke: #1c1715;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+  .z {
+    opacity: 0;
+    animation: snore 12s linear infinite;
   }
   /* Each cover hides one line of code, then gets shorter to show the line from left to right. */
   .cover {
     opacity: 0;
     transform-box: fill-box;
     transform-origin: right;
-    animation: var(--type) 9s infinite;
+    animation: var(--type) 12s infinite;
   }
   .cursor {
-    animation: cursor 9s step-end infinite;
+    animation: cursor 12s step-end infinite;
   }
   .steam {
     opacity: 0;
-    animation: rise 4s ease-in-out infinite;
-  }
-  .late {
-    animation-delay: 1.4s;
+    animation: rise 6s ease-in-out infinite;
   }
   .offscreen,
   .offscreen * {
@@ -126,15 +140,40 @@ const codeLines = [
       transform: scale(1.005, 1.028);
     }
   }
-  @keyframes blink {
+  @keyframes doze {
     0%,
-    91%,
     100% {
-      transform: scaleY(0);
+      transform: scaleY(0.4);
     }
-    94%,
-    96.5% {
+    12% {
+      transform: scaleY(0.7);
+    }
+    18% {
+      transform: scaleY(0.5);
+    }
+    30%,
+    80% {
       transform: scaleY(1);
+    }
+    84%,
+    90% {
+      transform: scaleY(0.1);
+    }
+  }
+  @keyframes snore {
+    0%,
+    32% {
+      opacity: 0;
+      transform: translate(643px, 388px) scale(0.6);
+    }
+    38%,
+    48% {
+      opacity: 0.9;
+    }
+    56%,
+    100% {
+      opacity: 0;
+      transform: translate(658px, 290px) scale(1.4);
     }
   }
   @keyframes type-1 {
