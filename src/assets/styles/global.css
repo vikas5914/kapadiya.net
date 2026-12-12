@@ -153,6 +153,10 @@ p {
   color: white;
 }
 
+.skip-link:hover {
+  color: white;
+}
+
 .skip-link:not(:focus) {
   clip-path: inset(50%);
   pointer-events: none;

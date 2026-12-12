@@ -53,7 +53,7 @@
           const posts = new Map();
           for (const link of document.querySelectorAll('a[href^="/blog/"]')) {
             const path = new URL(link.href, location.href).pathname;
-            if (path === "/blog/") continue;
+            if (path === "/blog/" || path.endsWith(".md")) continue;
             const title = link.querySelector("[data-post-title]")?.textContent?.trim()
               || link.textContent?.trim();
             if (title) posts.set(path, { title, url: new URL(path, location.origin).href });
@@ -81,7 +81,9 @@
         execute: async ({ query }) => {
           const needle = String(query || "").trim().toLowerCase();
           if (!needle) return result({ query, matches: [] });
-          const matches = [...document.querySelectorAll("main section")]
+          const matches = [
+            ...document.querySelectorAll("main section, main > header, main > article > header"),
+          ]
             .map((section) => ({
               section: section.id || section.querySelector("h1, h2")?.textContent?.trim() || "page",
               text: section.textContent?.replace(/\s+/g, " ").trim() || "",

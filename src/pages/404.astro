@@ -54,7 +54,7 @@ import Base from "../layouts/Base.astro";
   }
   img {
     width: 100%;
-    max-height: calc(100svh - 220px);
+    max-height: max(320px, calc(100svh - 220px));
     height: auto;
     object-fit: contain;
     mix-blend-mode: multiply;

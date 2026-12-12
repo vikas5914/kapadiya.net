@@ -29,7 +29,7 @@ const { title = "Pro tip" } = Astro.props;
   aside > :global(:last-child) {
     margin-bottom: 0;
   }
-  aside :global(code) {
+  aside :global(:not(pre) > code) {
     background: #fff8dc;
   }
 </style>
