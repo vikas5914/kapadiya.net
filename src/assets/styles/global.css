@@ -225,6 +225,8 @@ p {
   margin: 1.7em 0;
   padding: 20px 22px;
   overflow-x: auto;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
   border-radius: 9px;
   background: var(--ink);
   color: #f4f1e4;
