@@ -10,9 +10,17 @@ const image = {
   loading: "eager" as const,
 };
 
-// The outline of the seal, in percent of the image. It follows the seal in desk-studio.webp.
+// The outline of the seal and its whiskers, in percent of the image. It follows desk-studio.webp.
 const outline =
-  "6.62% 40.26%, 7.02% 38.06%, 7.78% 35.89%, 8.54% 34.27%, 9.84% 32.34%, 11.59% 30.27%, 13.64% 28.39%, 15.85% 26.89%, 18.17% 25.58%, 21.27% 24.38%, 24.36% 23.44%, 27.51% 22.89%, 30.7% 22.73%, 33.9% 22.89%, 37.08% 23.37%, 39.89% 24.05%, 42.71% 25.14%, 45.2% 26.45%, 47.2% 27.98%, 48.74% 29.44%, 50.01% 30.92%, 50.73% 32.35%, 51.69% 34.35%, 52.59% 36.29%, 52.87% 37.69%, 53.31% 39.86%, 53.55% 43.06%, 53.43% 45.47%, 52.79% 48.28%, 51.86% 50.51%, 50.18% 52.32%, 48.84% 53.63%, 47.05% 54.63%, 45.65% 55.02%, 44.26% 54.43%, 42.26% 54.43%, 40.87% 55.02%, 39.47% 56.22%, 37.48% 58.21%, 35.09% 59.61%, 31.9% 60.81%, 28.71% 61.48%, 24.72% 61.8%, 20.73% 61.6%, 17.54% 61.08%, 13.96% 60.21%, 14.83% 58.21%, 14.75% 55.82%, 14.15% 52.23%, 13.36% 48.64%, 12.16% 46.25%, 10.37% 43.86%, 8.37% 41.87%";
+  "6.62% 40.26%, 7.02% 38.06%, 7.78% 35.89%, 8.54% 34.27%, 9.84% 32.34%, 11.59% 30.27%, 13.64% 28.39%, 15.85% 26.89%, 18.17% 25.58%, 21.27% 24.38%, 24.36% 23.44%, 27.51% 22.89%, 30.7% 22.73%, 33.9% 22.89%, 37.08% 23.37%, 39.89% 24.05%, 42.71% 25.14%, 45.2% 26.45%, 47.2% 27.98%, 48.74% 29.44%, 50.01% 30.92%, 50.73% 32.35%, 51.69% 34.35%, 52.5% 36.1%, 53.8% 36.4%, 53.8% 40.5%, 53.4% 41%, 53.55% 43.06%, 53.43% 45.47%, 52.79% 48.28%, 51.86% 50.51%, 50.18% 52.32%, 48.84% 53.63%, 47.05% 54.63%, 45.65% 55.02%, 44.26% 54.43%, 42.26% 54.43%, 40.87% 55.02%, 39.47% 56.22%, 37.48% 58.21%, 35.09% 59.61%, 31.9% 60.81%, 28.71% 61.48%, 24.72% 61.8%, 20.73% 61.6%, 17.54% 61.08%, 13.96% 60.21%, 15.1% 58.21%, 15.1% 55.82%, 14.5% 52.23%, 13.7% 48.64%, 12.5% 46.25%, 10.7% 43.7%, 8.6% 41.6%";
+
+// The last four lines of code on the screen: x, y and length in the 1254 px image.
+const codeLines = [
+  [743, 480, 86],
+  [750, 492, 130],
+  [754, 504, 88],
+  [748, 513.5, 72],
+];
 ---
 
 <Image
@@ -32,13 +40,24 @@ const outline =
   </svg>
 </div>
 <svg class="extras" viewBox="0 0 1254 1254" aria-hidden="true">
-  <g transform="translate(752 526) rotate(11)">
-    <rect class="code" width="54" height="5" rx="1" fill="#8fd3cb"></rect>
-    <rect class="cursor" x="3" y="-2" width="5" height="9" fill="#f4f1e4"></rect>
-  </g>
-  <g fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round">
-    <path class="steam" d="M840 644q-9 -11 0 -22t0 -22"></path>
-    <path class="steam late" d="M862 642q-9 -11 0 -22t0 -22"></path>
+  {codeLines.map(([x, y, width], i) => (
+    <g transform={`translate(${x} ${y}) rotate(10.3)`}>
+      <rect
+        class="cover"
+        style={`animation-name:type-${i + 1}`}
+        y="-4.5"
+        width={width}
+        height="9"
+        fill="#3c4d4c"
+      />
+      {i === codeLines.length - 1 && (
+        <rect class="cursor" x={width} y="-5" width="6" height="10" fill="#f4f1e4" />
+      )}
+    </g>
+  ))}
+  <g fill="none" stroke="#fffaf0" stroke-width="6" stroke-linecap="round">
+    <path class="steam" d="M838 646q-11 -12 0 -24t0 -24t0 -24"></path>
+    <path class="steam late" d="M864 644q-11 -12 0 -24t0 -24t0 -24"></path>
   </g>
 </svg>
 
@@ -66,33 +85,36 @@ const outline =
     height: 100%;
     pointer-events: none;
   }
-  /* The seal grows to hide the still copy below it. A scale above about 1.015 shows a double
-     edge at the hands and the whiskers. */
+  /* The seal grows to hide the still copy below it. A larger scale shows a double edge at the
+     hands and the chair. */
   .seal {
     transform-origin: 15% 61%;
-    animation: breathe 4.8s ease-in-out infinite;
+    animation: breathe 4s ease-in-out infinite;
   }
   .lid {
     transform: scaleY(0);
     transform-origin: 568px 416px;
-    animation: blink 6.4s ease-in-out infinite;
+    animation: blink 4.6s ease-in-out infinite;
   }
   .far {
     transform-origin: 628px 405px;
   }
-  .code {
-    transform: scaleX(0);
-    animation: type 9s infinite;
+  /* Each cover hides one line of code, then gets shorter to show the line from left to right. */
+  .cover {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: right;
+    animation: 9s infinite;
   }
   .cursor {
-    animation: follow 9s infinite;
+    animation: cursor 9s step-end infinite;
   }
   .steam {
     opacity: 0;
-    animation: rise 5s ease-in-out infinite;
+    animation: rise 4s ease-in-out infinite;
   }
   .late {
-    animation-delay: 1.7s;
+    animation-delay: 1.4s;
   }
   .offscreen,
   .offscreen * {
@@ -101,63 +123,95 @@ const outline =
 
   @keyframes breathe {
     50% {
-      transform: scale(1.005, 1.014);
+      transform: scale(1.005, 1.028);
     }
   }
   @keyframes blink {
     0%,
-    94%,
+    91%,
     100% {
       transform: scaleY(0);
     }
-    96%,
-    97.5% {
+    94%,
+    96.5% {
       transform: scaleY(1);
     }
   }
-  @keyframes type {
-    0%,
-    12% {
-      transform: scaleX(0);
+  @keyframes type-1 {
+    4%,
+    8% {
+      opacity: 1;
+      transform: none;
       animation-timing-function: steps(9, end);
     }
-    45%,
-    92% {
-      transform: none;
-      opacity: 1;
-    }
-    97%,
+    22%,
     100% {
-      transform: none;
-      opacity: 0;
+      opacity: 1;
+      transform: scaleX(0);
     }
   }
-  @keyframes follow {
-    0%,
-    12% {
+  @keyframes type-2 {
+    4%,
+    24% {
+      opacity: 1;
+      transform: none;
+      animation-timing-function: steps(13, end);
+    }
+    42%,
+    100% {
+      opacity: 1;
+      transform: scaleX(0);
+    }
+  }
+  @keyframes type-3 {
+    4%,
+    44% {
+      opacity: 1;
       transform: none;
       animation-timing-function: steps(9, end);
     }
-    45%,
-    96.9% {
-      transform: translateX(54px);
-    }
-    97%,
+    57%,
     100% {
+      opacity: 1;
+      transform: scaleX(0);
+    }
+  }
+  @keyframes type-4 {
+    4%,
+    59% {
+      opacity: 1;
       transform: none;
+      animation-timing-function: steps(8, end);
+    }
+    70%,
+    100% {
+      opacity: 1;
+      transform: scaleX(0);
+    }
+  }
+  @keyframes cursor {
+    0%,
+    76%,
+    88% {
+      opacity: 0;
+    }
+    70%,
+    82%,
+    94% {
+      opacity: 1;
     }
   }
   @keyframes rise {
     0% {
       opacity: 0;
-      transform: translateY(6px);
+      transform: translateY(10px);
     }
     45% {
-      opacity: 0.55;
+      opacity: 0.8;
     }
     100% {
       opacity: 0;
-      transform: translateY(-16px);
+      transform: translateY(-24px);
     }
   }
 </style>
