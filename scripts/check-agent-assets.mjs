@@ -10,6 +10,8 @@ const requiredFiles = [
   "dist/api/profile.json",
   "dist/api/posts.json",
   "dist/openapi.json",
+  "dist/rss.xml",
+  "dist/sitemap-index.xml",
   "dist/auth.md",
   "dist/.well-known/api-catalog",
   "dist/.well-known/oauth-protected-resource",

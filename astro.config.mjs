@@ -25,7 +25,9 @@ export default defineConfig({
       serialize(item) {
         // The sitemap is written after the pages, so the posts API file is already there.
         /** @type {{ posts: { url: string, published: string, updated?: string }[] }} */
-        const { posts } = JSON.parse(fs.readFileSync("dist/api/posts.json", "utf8"));
+        const { posts } = JSON.parse(
+          fs.readFileSync(new URL("./dist/api/posts.json", import.meta.url), "utf8"),
+        );
         const post = posts.find(({ url }) => url === item.url);
         return post ? { ...item, lastmod: post.updated ?? post.published } : item;
       },
