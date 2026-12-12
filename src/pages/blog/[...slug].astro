@@ -52,8 +52,9 @@ const { Content, headings } = await render(post);
   cover={post.data.cover}
   tags={post.data.tags}
   headings={headings}
-  ><section>
+>
     <script
+      slot="head"
       is:inline
       type="application/ld+json"
       set:html={JSON.stringify({
@@ -86,6 +87,7 @@ const { Content, headings } = await render(post);
       })}
     />
     <script
+      slot="head"
       is:inline
       type="application/ld+json"
       set:html={JSON.stringify({
@@ -113,6 +115,7 @@ const { Content, headings } = await render(post);
         ],
       })}
     />
+  <section>
     <Content
       components={{
         FeaturedImage,

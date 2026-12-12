@@ -62,6 +62,7 @@ const olderPost = posts[currentIndex + 1];
   tags={tags}
   author={author}
 >
+  <slot name="head" slot="head" />
   <article>
     <header>
       <a class="back" href="/blog/">
@@ -123,24 +124,26 @@ const olderPost = posts[currentIndex + 1];
       </div>
     </div>
 
-    <nav class="more" aria-label="More posts">
-      {newerPost && (
-        <a href={`/blog/${newerPost.data.slug}/`}>
-          <small>
-            <ArrowLeft size={16} /> Newer post
-          </small>
-          <span data-post-title>{newerPost.data.title}</span>
-        </a>
-      )}
-      {olderPost && (
-        <a class="older" href={`/blog/${olderPost.data.slug}/`}>
-          <small>
-            Older post <ArrowRight size={16} />
-          </small>
-          <span data-post-title>{olderPost.data.title}</span>
-        </a>
-      )}
-    </nav>
+    {(newerPost || olderPost) && (
+      <nav class="more" aria-label="More posts">
+        {newerPost && (
+          <a href={`/blog/${newerPost.data.slug}/`}>
+            <small>
+              <ArrowLeft size={16} /> Newer post
+            </small>
+            <span data-post-title>{newerPost.data.title}</span>
+          </a>
+        )}
+        {olderPost && (
+          <a class="older" href={`/blog/${olderPost.data.slug}/`}>
+            <small>
+              Older post <ArrowRight size={16} />
+            </small>
+            <span data-post-title>{olderPost.data.title}</span>
+          </a>
+        )}
+      </nav>
+    )}
   </article>
 </Base>
 
@@ -321,7 +324,7 @@ const olderPost = posts[currentIndex + 1];
   .content {
     max-width: 760px;
   }
-  .prose :global(section > script + *) {
+  .prose :global(section > :first-child) {
     margin-top: 0;
   }
   .prose :global(.article-code-block) {
