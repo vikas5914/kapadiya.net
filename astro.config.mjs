@@ -7,11 +7,8 @@ import sitemap from "@astrojs/sitemap";
 
 import astroTakumi from "astro-takumi";
 import { renderOpenGraphImage } from "./src/lib/ogRenderer";
-import { deskShikiTheme } from "./src/lib/shikiTheme";
+import { framesShikiTheme } from "./src/lib/shikiTheme";
 import * as fs from "fs";
-
-const font = (/** @type {string} */ name) =>
-  fs.readFileSync(`node_modules/@fontsource-variable/${name}/files/${name}-latin-wght-normal.woff2`);
 
 // https://astro.build/config
 export default defineConfig({
@@ -35,10 +32,20 @@ export default defineConfig({
     astroTakumi({
       options: {
         fonts: [
-          { name: "Bricolage Grotesque", data: font("bricolage-grotesque") },
-          { name: "Hanken Grotesk", data: font("hanken-grotesk") },
+          {
+            name: "Anybody",
+            data: fs.readFileSync(
+              "node_modules/@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2",
+            ),
+          },
+          {
+            name: "Spline Sans",
+            data: fs.readFileSync(
+              "node_modules/@fontsource-variable/spline-sans/files/spline-sans-latin-wght-normal.woff2",
+            ),
+          },
         ],
-        images: [{ src: "desk-studio", data: fs.readFileSync("src/assets/images/desk-studio.webp") }],
+        images: [{ src: "frames-mark", data: fs.readFileSync("public/favicon.svg") }],
       },
       render: renderOpenGraphImage,
     }),
@@ -46,7 +53,7 @@ export default defineConfig({
   markdown: {
     processor: satteri(),
     shikiConfig: {
-      theme: deskShikiTheme,
+      theme: framesShikiTheme,
     },
   },
   trailingSlash: "always",

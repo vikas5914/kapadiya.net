@@ -1,33 +1,12 @@
 ---
-import { ArrowDown, ArrowRight, ArrowUpRight, Mail, MapPin, Plus } from "lucide-react";
-import DeskScene from "../components/DeskScene.astro";
+import { ArrowDown, ArrowRight, ArrowUpRight, Star } from "lucide-react";
+import FrameLoop from "../components/FrameLoop.astro";
 import Base from "../layouts/Base.astro";
 import { metaData, projects, socialLinks } from "../config";
 import { getPosts, serializePost } from "../lib/agentContent";
 import { formatDate } from "../lib/formatDate";
 
 const posts = (await getPosts()).slice(0, 7).map(serializePost);
-
-const pins = [
-  {
-    label: "The books",
-    x: 56,
-    y: 11,
-    copy: "I started with PHP and Laravel. A decade of web work took me through Node.js, React, databases and AWS.",
-  },
-  {
-    label: "The computer",
-    x: 78,
-    y: 40,
-    copy: "I work across the stack. Some weeks I’ll make a product decision, tweak a button and put out an infrastructure fire.",
-  },
-  {
-    label: "The seal",
-    x: 23,
-    y: 52,
-    copy: "That’s my avatar. If you want to talk to the person behind the keyboard, email is the best way to reach me.",
-  },
-];
 ---
 
 <Base title={metaData.title} description={metaData.description}>
@@ -65,349 +44,206 @@ const pins = [
       },
     ])}
   />
-    <section id="about">
-      <article>
-        <h1>
-          Hey, I’m
-          <br />
-          <span>
-            {metaData.name}
-            <i>.</i>
-          </span>
-        </h1>
-        <p>
-          I’m an AI engineer building{" "}
-          <a href="https://sloosh.ai/" target="_blank" rel="noopener">Sloosh</a>, an AI image and
-          video studio.
-        </p>
-        <p>
-          I started out building websites with PHP. A decade later, I used it to make a manga reader
-          for my iPhone.
-        </p>
-        <div class="contact">
-          <a class="button" href={socialLinks.email}>
-            <Mail size={19} /> Say hello
-          </a>
-          <a href={socialLinks.github} target="_blank" rel="noopener">
-            GitHub <ArrowUpRight size={19} />
-          </a>
-        </div>
-      </article>
-      <figure>
-        <DeskScene />
-        {pins.map((pin, i) => (
-          <button
-            type="button"
-            class="pin"
-            style={`left:${pin.x}%;top:${pin.y}%`}
-            aria-controls={`note-${i}`}
-            aria-label={pin.label}
-            aria-expanded="false"
-          >
-            <Plus size={21} strokeWidth={3} />
-          </button>
-        ))}
-        <figcaption aria-live="polite">
-          {pins.map((pin, i) => (
-            <div id={`note-${i}`} class="note" hidden>
-              <b>{pin.label}</b>
-              {pin.copy}
-              <button type="button" aria-label="Close note">×</button>
-            </div>
-          ))}
-        </figcaption>
-      </figure>
-    </section>
-    <section class="strip" aria-label="Location">
-      <span>
-        <MapPin size={18} />
-        Gandhinagar, India
-      </span>
-      <a href="#projects">
-        Things I’ve made <ArrowDown size={18} />
-      </a>
-    </section>
-    <section id="projects" class="list">
-      <h2>Side projects</h2>
-      <div>
-        {projects.map((p) => (
-          <article>
-            <p>{p.story}</p>
-            <a href={p.url} target="_blank" rel="noopener">
-              {p.title} <ArrowUpRight />
-            </a>
-            <p class="what">{p.description}</p>
-            <small>{p.tags.join(" · ")}</small>
-          </article>
-        ))}
-      </div>
-    </section>
-    <section id="blog" class="list">
-      <div>
-        <h2>On the blog</h2>
-        <a class="all" href="/blog/">
-          All posts <ArrowRight size={18} />
+  <section class="studio wrap">
+    <div>
+      <h1>
+        I’m building<br />
+        <a class="sloosh" href="https://sloosh.ai/" target="_blank" rel="noopener">
+          Sloosh<ArrowUpRight
+            className="linkout"
+            size={18}
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
         </a>
-      </div>
-      <div class="posts">
-        {posts.map((post) => (
-          <a href={`/blog/${post.slug}/`}>
-            <time datetime={post.published}>{formatDate(post.published)}</time>
-            <span data-post-title>{post.title}</span>
-            <ArrowUpRight size={20} />
-          </a>
-        ))}
-      </div>
-    </section>
-  <script is:inline>
-    (() => {
-      const pins = [...document.querySelectorAll(".pin")];
-      const noteFor = (pin) => document.getElementById(pin.getAttribute("aria-controls"));
-      let active = null;
-      function show(pin) {
-        active = pin;
-        for (const el of pins) {
-          el.setAttribute("aria-expanded", String(el === pin));
-          noteFor(el).hidden = el !== pin;
-        }
+      </h1>
+      <p>
+        I’m Vikas Kapadiya, an AI engineer at ShopOS in Gandhinagar, India. Sloosh is an AI studio
+        for making images and video.
+      </p>
+      <a class="jump" href="#projects">
+        <ArrowDown size={20} strokeWidth={1.75} aria-hidden="true" /> Explore my projects
+      </a>
+    </div>
+    <FrameLoop />
+  </section>
+  <section class="section wrap" id="projects" aria-labelledby="projects-title">
+    <h2 id="projects-title">Open source</h2>
+    <ul role="list">
+      {
+        projects.map((project) => (
+          <li>
+            <a class="entry" href={project.url} target="_blank" rel="noopener">
+              <h3 class="title">{project.title}</h3>
+              <p>{project.summary}</p>
+              <span class="count">
+                <Star size={17} strokeWidth={1.75} aria-hidden="true" />
+                {project.stars}
+                <span class="sr-only"> GitHub stars</span>
+              </span>
+              <ArrowUpRight className="linkout" size={18} strokeWidth={1.75} aria-hidden="true" />
+            </a>
+          </li>
+        ))
       }
-      function close() {
-        if (noteFor(active).contains(document.activeElement)) active.focus({ preventScroll: true });
-        show(null);
+    </ul>
+  </section>
+  <section class="section band writing" id="writing" aria-labelledby="writing-title">
+    <h2 id="writing-title">Writing</h2>
+    <ul role="list">
+      {
+        posts.map((post) => (
+          <li>
+            <a class="entry" href={`/blog/${post.slug}/`}>
+              <time datetime={post.published}>{formatDate(post.published)}</time>
+              <span class="title" data-post-title>
+                {post.title}
+              </span>
+            </a>
+          </li>
+        ))
       }
-      for (const pin of pins) {
-        pin.onclick = () => show(active === pin ? null : pin);
-        noteFor(pin).querySelector("button").onclick = close;
-      }
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && active) close();
-      });
-    })();
-  </script>
+    </ul>
+    <a class="archive" href="/blog/">
+      Visit the blog <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
+    </a>
+  </section>
 </Base>
+
 <style>
-  .strip,
-  .contact,
-  .strip span,
-  a {
+  .studio {
+    display: grid;
+    grid-template-columns: 48% 52%;
+    align-items: center;
+    margin-block: var(--s7) var(--s10);
+  }
+  .studio h1 {
+    line-height: 1.04;
+  }
+  .sloosh {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s4);
+    min-height: var(--target);
+    margin-top: var(--s4);
+    padding-inline: var(--s2);
+  }
+  .sloosh:hover {
+    text-decoration: none;
+  }
+  .sloosh .linkout {
+    width: 0.66em;
+    height: 0.66em;
+    margin-top: -0.12em;
+    color: var(--accent);
+  }
+  .sloosh::before,
+  .sloosh::after {
+    content: "";
+    position: absolute;
+    top: -0.08em;
+    bottom: 0.04em;
+    width: 0.23em;
+    background: var(--accent);
+    clip-path: polygon(0 0, 100% 0, 100% 4%, 20% 4%, 20% 96%, 100% 96%, 100% 100%, 0 100%);
+  }
+  .sloosh::before {
+    left: -0.15em;
+  }
+  .sloosh::after {
+    right: -0.15em;
+    transform: scaleX(-1);
+  }
+  .studio p {
+    max-width: 35ch;
+    margin-block: var(--s6);
+    font-size: var(--intro);
+    color: var(--text-muted);
+  }
+  .jump {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s3);
+    min-height: var(--target);
+    font-size: var(--label);
+  }
+  .count {
     display: flex;
     align-items: center;
-    gap: 0.42em;
-  }
-  .contact {
-    gap: clamp(20px, 3vw, 46px);
-  }
-  a {
-    width: fit-content;
-  }
-  .strip {
-    justify-content: space-between;
-  }
-  .strip a,
-  .contact a,
-  .list .all {
-    min-height: 44px;
-  }
-  #about {
-    display: grid;
-    grid-template-columns: 49% 51%;
-    align-items: center;
-    min-height: calc(100svh - 215px);
-    padding: 3vw 0;
-  }
-  #about article {
-    padding: 1vw 0;
-  }
-  figure {
-    position: relative;
-    isolation: isolate;
-    background: var(--paper);
-  }
-  h1 {
-    font-size: clamp(40px, 5.45vw, 85px);
-  }
-  h1 span {
+    gap: var(--s2);
+    justify-self: end;
     white-space: nowrap;
   }
-  #about p {
-    max-width: min(90%, 42ch);
-    font-size: clamp(17px, 1.55vw, 23px);
-    font-weight: 450;
-    margin-top: 1.4em;
+  #projects .entry {
+    grid-template-columns: 34% 1fr 5rem auto;
   }
-  #about p a {
-    display: inline;
-    text-decoration: underline var(--orange) 2px;
+  #projects .title {
+    font-size: var(--intro);
   }
-  #about p + p {
-    margin-top: 0.8em;
+  .writing {
+    margin-bottom: 0;
   }
-  .contact {
-    margin-top: 2em;
+  .writing .entry {
+    grid-template-columns: 20% 1fr;
   }
-  .pin {
-    position: absolute;
-    transform: translate(-50%, -50%);
-    display: grid;
-    place-items: center;
-    background: var(--yellow);
-    border: 2px solid #1d3026;
-    outline: 3px solid #fff;
-    width: 36px;
-    height: 36px;
-    border-radius: 100%;
-    transition: background 0.2s;
+  .writing .title {
+    font-size: var(--intro);
+    line-height: 1.3;
   }
-  .pin:focus-visible {
-    outline: 3px solid var(--ink);
-    outline-offset: 3px;
+  ul {
+    list-style: none;
   }
-  .pin:hover,
-  .pin[aria-expanded="true"] {
-    background: #fff;
-    color: #143c30;
+  @media (max-width: 64rem) {
+    .studio {
+      margin-block: var(--s6) var(--s8);
+    }
+    .studio p {
+      margin-block: var(--s5);
+      font-size: var(--body);
+    }
+    #projects .entry {
+      grid-template-columns: 1fr auto auto;
+      gap: var(--s2) var(--s4);
+    }
+    #projects .entry p {
+      grid-area: 2 / 1 / auto / -1;
+    }
   }
-  .pin:is(:hover, [aria-expanded="true"]):not(:focus-visible) {
-    outline-color: var(--orange);
-  }
-  .pin :global(svg) {
-    transition: transform 0.2s;
-  }
-  .pin[aria-expanded="true"] :global(svg) {
-    transform: rotate(45deg);
-  }
-  .note {
-    position: absolute;
-    bottom: 3%;
-    left: 8%;
-    right: 8%;
-    background: var(--note);
-    color: #233023;
-    border: 2px solid;
-    border-radius: 9px;
-    padding: 16px 40px 16px 20px;
-    font-size: clamp(15px, 1.35vw, 20px);
-    line-height: 1.28;
-  }
-  .note b {
-    display: block;
-    font-weight: 800;
-    margin-bottom: 0.3em;
-  }
-  .note button {
-    position: absolute;
-    right: 3px;
-    top: 2px;
-    font-size: 27px;
-    width: 36px;
-  }
-  .strip,
-  .list {
-    border-top: 1px solid var(--line);
-  }
-  .strip {
-    padding: 16px 0;
-    font-size: 16px;
-  }
-  .list {
-    padding: 8vw 0;
-    display: grid;
-    grid-template-columns: 34% 1fr;
-  }
-  .list h2 {
-    font-size: clamp(36px, 3.9vw, 56px);
-  }
-  .list a {
-    font: 700 clamp(22px, 2vw, 32px)/1.22 var(--font-display);
-    letter-spacing: -0.025em;
-  }
-  .list article + article,
-  .posts a + a {
-    border-top: 1px solid var(--line-soft);
-    padding-top: 1.6em;
-    margin-top: 1.6em;
-  }
-  .list article p {
-    margin-bottom: 8px;
-    font-size: clamp(16px, 1.4vw, 20px);
-  }
-  .list article .what {
-    max-width: 56ch;
-    margin: 10px 0 0;
-    font-size: 16px;
-  }
-  .list .all {
-    margin-top: 0.4em;
-    font: 700 17px var(--font-body);
-    letter-spacing: 0;
-  }
-  small {
-    display: block;
-    margin-top: 10px;
-  }
-  .posts a {
-    display: grid;
-    grid-template-columns: 110px 1fr auto;
-    width: 100%;
-    font-size: clamp(19px, 1.6vw, 25px);
-    gap: 14px;
-  }
-  @media (max-width: 840px) {
-    #about,
-    .list {
+  @media (max-width: 46rem) {
+    .studio {
+      --hero: clamp(2.5rem, 13vw, 5rem);
       grid-template-columns: 1fr;
-      gap: 30px;
+      gap: var(--s5);
     }
-    #about {
-      padding-block: 6vw 10vw;
-      min-height: auto;
+    .studio p {
+      margin-bottom: 0;
     }
-    #about article,
-    figure {
-      max-width: 570px;
-      width: 100%;
-      margin: auto;
+    .studio .jump {
+      display: none;
     }
-    #about p {
-      max-width: 100%;
-      font-size: clamp(17px, 3.3vw, 21px);
+    .writing .entry {
+      grid-template-columns: 1fr;
+      gap: var(--s2) var(--s4);
     }
-    h1 {
-      font-size: min(11.4vw, 75px);
+    #projects .entry {
+      padding-block: var(--s4);
     }
-    figure {
-      width: 95%;
-    }
-    .contact {
-      margin-top: 1.35em;
-    }
-    .list {
-      padding: 54px 0;
+    .section h2 {
+      margin-bottom: var(--s4);
     }
   }
-  @media (max-width: 580px) {
-    .strip {
-      font-size: clamp(12px, 3.6vw, 15px);
-      padding-block: 10px;
-      gap: 10px;
+  @media (max-width: 18rem) {
+    .studio {
+      --hero: 2rem;
+      grid-template-columns: minmax(0, 1fr);
     }
-    .pin {
-      width: 30px;
-      height: 30px;
-    }
-    .note {
-      left: 0;
-      right: 0;
-      bottom: -10%;
-      padding: 11px 28px 11px 14px;
-      font-size: 14px;
-    }
-    .posts a {
+    #projects .entry {
       grid-template-columns: 1fr auto;
-      gap: 6px 12px;
     }
-    #blog time {
-      grid-column: 1/-1;
+    #projects .entry .count {
+      grid-row: 3;
+      justify-self: start;
     }
   }
 </style>

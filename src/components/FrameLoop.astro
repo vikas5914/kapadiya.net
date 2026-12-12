@@ -1,0 +1,213 @@
+---
+import { ChevronLeft, ChevronRight } from "lucide-react";
+---
+
+<figure class="frame-loop">
+  <canvas
+    width="1440"
+    height="1200"
+    role="img"
+    aria-label="A three-dimensional loop of thin silver frames. Use the frame slider to turn the loop."
+  ></canvas>
+  <figcaption>
+    <label for="frame">Frame <output for="frame" id="number">18</output> / 60</label>
+    <button type="button" aria-label="Previous frame">
+      <ChevronLeft size={20} strokeWidth={1.75} />
+    </button>
+    <input type="range" id="frame" min="1" max="60" value="18" />
+    <button type="button" aria-label="Next frame">
+      <ChevronRight size={20} strokeWidth={1.75} />
+    </button>
+  </figcaption>
+</figure>
+
+<script>
+  const root = document.querySelector<HTMLElement>(".frame-loop");
+  const canvas = root?.querySelector<HTMLCanvasElement>("canvas");
+  const slider = root?.querySelector<HTMLInputElement>("#frame");
+  const number = root?.querySelector<HTMLOutputElement>("#number");
+  const [previous, next] = root?.querySelectorAll<HTMLButtonElement>("figcaption button") ?? [];
+  const { sin, cos, PI, hypot } = Math;
+  const tau = 2 * PI;
+  const palette = getComputedStyle(document.body);
+  const context = canvas?.getContext("2d");
+
+  if (canvas && context && slider && number) {
+    const width = 1440;
+    const height = 1200;
+    const outline = new Path2D();
+    outline.roundRect(-0.84, -0.55, 1.68, 1.1, 0.14);
+
+    function point(t: number) {
+      return [sin(t) + 2 * sin(2 * t), cos(t) - 2 * cos(2 * t), 1.25 * sin(3 * t)] as const;
+    }
+
+    function project([x, y, z]: readonly [number, number, number], angle: number) {
+      const a = x * cos(angle) - z * sin(angle);
+      const b = x * sin(angle) + z * cos(angle);
+      const pitch = 0.32;
+      const roll = -0.4;
+      const h = y * cos(pitch) - b * sin(pitch);
+      return [
+        a * cos(roll) - h * sin(roll),
+        a * sin(roll) + h * cos(roll),
+        b * cos(pitch) + y * sin(pitch),
+      ] as const;
+    }
+
+    function section(t: number, angle: number) {
+      const center = point(t);
+      const [dx, dy, dz] = point(t + 0.001).map((n, axis) => n - center[axis]);
+      const span = hypot(dx, dy);
+      const length = hypot(span, dz);
+      const [x, y, depth] = project(center, angle);
+      const [a, b] = project([-dy / span, dx / span, 0], angle);
+      const [c, d] = project(
+        [-dx * dz / span / length, -dy * dz / span / length, span / length],
+        angle,
+      );
+      const shape = new Path2D();
+      const transform = new DOMMatrix([a, b, c, d, x, y]).rotate((t * 180) / PI);
+      shape.addPath(outline, transform);
+      return { shape, depth };
+    }
+
+    const fitCanvas = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const target = Math.round(canvas.clientWidth * dpr);
+      if (target > 0 && canvas.width !== target) {
+        canvas.width = target;
+        canvas.height = Math.round((target * height) / width);
+      }
+    };
+
+    const draw = () => {
+      fitCanvas();
+      const frame = slider.valueAsNumber;
+      number.textContent = String(frame).padStart(2, "0");
+      slider.setAttribute("aria-valuetext", `Frame ${frame} of 60`);
+      const angle = (tau * (frame - 18)) / 60 + 0.39;
+      const slices = Array.from({ length: 220 }, (_, i) => section((tau * i) / 220, angle));
+      slices.sort((a, b) => a.depth - b.depth);
+      const scale = canvas.width / width;
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.translate(canvas.width / 2, canvas.height / 2);
+      context.scale(150 * scale, 150 * scale);
+      context.fillStyle = palette.getPropertyValue("--bg");
+      context.strokeStyle = palette.getPropertyValue("--text");
+      context.lineWidth = 0.021;
+      for (const { shape, depth } of slices) {
+        context.fill(shape);
+        context.globalAlpha = 0.66 + depth * 0.11;
+        context.stroke(shape);
+        context.globalAlpha = 1;
+      }
+    };
+
+    let scheduled = false;
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        scheduled = false;
+        draw();
+      });
+    };
+
+    const step = (by: number) => {
+      slider.value = String(((slider.valueAsNumber + by + 59) % 60) + 1);
+      schedule();
+    };
+
+    previous?.addEventListener("click", () => step(-1));
+    next?.addEventListener("click", () => step(1));
+    slider.addEventListener("input", schedule);
+    addEventListener("resize", schedule);
+    draw();
+  }
+</script>
+
+<style>
+  .frame-loop canvas {
+    width: 100%;
+    height: auto;
+  }
+  .frame-loop figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(100%, 29rem);
+    margin: var(--s5) auto 0;
+    font-size: var(--caption);
+    font-variant-numeric: tabular-nums;
+  }
+  .frame-loop figcaption label {
+    margin-right: var(--s3);
+    white-space: nowrap;
+  }
+  .frame-loop figcaption button {
+    min-width: var(--target);
+    min-height: var(--target);
+    border-radius: var(--radius);
+    transition: background var(--ease);
+  }
+  .frame-loop figcaption button:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .frame-loop input {
+    --knob: var(--text);
+    flex: 1;
+    width: 100%;
+    min-height: var(--target);
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+  .frame-loop input:hover,
+  .frame-loop input:active {
+    --knob: var(--accent);
+  }
+  .frame-loop input::-webkit-slider-runnable-track {
+    height: 2px;
+    background: var(--text-muted);
+  }
+  .frame-loop input::-moz-range-track {
+    height: 2px;
+    background: var(--text-muted);
+  }
+  .frame-loop input::-webkit-slider-thumb {
+    margin-top: -11px;
+    width: var(--s3);
+    height: var(--s5);
+    appearance: none;
+    background: var(--knob);
+  }
+  .frame-loop input::-moz-range-thumb {
+    width: var(--s3);
+    height: var(--s5);
+    border: 0;
+    border-radius: 0;
+    background: var(--knob);
+  }
+  @media (max-width: 46rem) {
+    .frame-loop {
+      max-width: 28rem;
+      margin-inline: auto;
+    }
+    .frame-loop figcaption {
+      margin-top: var(--s2);
+    }
+  }
+  @media (max-width: 18rem) {
+    .frame-loop figcaption {
+      flex-wrap: wrap;
+    }
+    .frame-loop figcaption label {
+      width: 100%;
+      margin-right: 0;
+      text-align: center;
+    }
+  }
+</style>

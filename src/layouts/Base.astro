@@ -5,11 +5,13 @@ import Header from "../components/Header.astro";
 import WebMcp from "../components/WebMcp.astro";
 import { metaData } from "../config";
 
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource-variable/hanken-grotesk";
-import "@fontsource-variable/hanken-grotesk/wght-italic.css";
-import "@fontsource-variable/geist-mono";
+import "@fontsource-variable/anybody/wdth.css";
+import "@fontsource-variable/spline-sans";
+import "@fontsource-variable/spline-sans-mono";
 import "@styles/global.css";
+
+import anybodyUrl from "@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url";
+import splineSansUrl from "@fontsource-variable/spline-sans/files/spline-sans-latin-wght-normal.woff2?url";
 
 interface Props {
   title?: string;
@@ -30,10 +32,24 @@ const { author, ...head } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#fdfcf5" />
+    <meta name="theme-color" content="#101215" />
     <meta
       name="googlebot"
       content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+      href={anybodyUrl}
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+      href={splineSansUrl}
     />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={metaData.name} href="/rss.xml" />
@@ -44,7 +60,7 @@ const { author, ...head } = Astro.props;
   <body>
     {/* Without email_off, Cloudflare rewrites mailto links to a URL that is a 404 without JavaScript. */}
     <!--email_off-->
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a class="skip" href="#main-content">Skip to content</a>
     <Header />
     <main id="main-content">
       <slot />

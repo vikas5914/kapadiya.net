@@ -1,19 +1,15 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-12T00:00:00Z",
+  "generatedAt": "2026-12-13T00:00:00Z",
   "title": "Design System: kapadiya.net",
   "extensions": {
     "colorMeta": {
-      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#fdfcf5" },
-      "ink": { "role": "primary", "displayName": "Ink", "canonical": "#133a35" },
-      "ink-soft": { "role": "neutral", "displayName": "Ink Soft", "canonical": "#4b675b" },
-      "orange": { "role": "accent", "displayName": "Orange", "canonical": "#ef6324" },
-      "burnt": { "role": "accent", "displayName": "Burnt", "canonical": "#b73803" },
-      "yellow": { "role": "accent", "displayName": "Yellow", "canonical": "#ffde6c" },
-      "note": { "role": "accent", "displayName": "Note", "canonical": "#ffedab" },
-      "tint": { "role": "neutral", "displayName": "Tint", "canonical": "#f1f1e4" },
-      "line": { "role": "neutral", "displayName": "Line", "canonical": "#b9c6b8" },
-      "line-soft": { "role": "neutral", "displayName": "Line Soft", "canonical": "#cfd8cb" }
+      "bg": { "role": "neutral", "displayName": "Bg", "canonical": "#101215" },
+      "surface": { "role": "neutral", "displayName": "Surface", "canonical": "#1b1e23" },
+      "text": { "role": "primary", "displayName": "Text", "canonical": "#f3f5fa" },
+      "text-muted": { "role": "neutral", "displayName": "Text Muted", "canonical": "#adb5c3" },
+      "accent": { "role": "accent", "displayName": "Accent", "canonical": "#c6bbfa" },
+      "line": { "role": "neutral", "displayName": "Line", "canonical": "#7d8698" }
     },
     "typographyMeta": {
       "display": { "displayName": "Display", "purpose": "Page titles." },
@@ -27,56 +23,66 @@
     },
     "shadows": [],
     "motion": [
-      { "name": "state", "value": "200ms ease", "purpose": "Pin and table-of-contents state changes." },
-      { "name": "desk-scene", "value": "6s and 12s loops", "purpose": "Homepage illustration only: the seal breathes (6s) and dozes off with rising z letters (12s), four code lines type (12s), the coffee steams (6s)." }
+      { "name": "state", "value": "180ms cubic-bezier(.17,.7,.2,1)", "purpose": "Hover and open states. Opacity and transform only." },
+      { "name": "frame-loop", "value": "input only", "purpose": "Homepage loop steps through 60 frames on slider or button input. It never animates on its own." }
     ],
     "breakpoints": [
-      { "name": "small", "value": "580px" },
-      { "name": "one-column", "value": "840px" },
+      { "name": "small", "value": "368px" },
+      { "name": "header-compact", "value": "592px" },
+      { "name": "stacked", "value": "736px" },
+      { "name": "wide", "value": "1024px" },
       { "name": "article-one-column", "value": "1000px" },
-      { "name": "container-max", "value": "1510px" }
+      { "name": "container-max", "value": "1248px" }
     ]
   },
   "components": [
     {
-      "name": "Button",
+      "name": "Action",
       "kind": "button",
       "refersTo": "button",
-      "description": "Solid ink pill. Turns burnt on hover.",
-      "html": "<a href=\"#\" class=\"button\">Say hello</a>",
-      "css": ".button { display:flex; align-items:center; gap:.42em; width:fit-content; padding:14px 24px; border-radius:30px; background:#133a35; color:white; font:700 17px 'Hanken Grotesk Variable',sans-serif; text-decoration:none; } .button:hover { background:#b73803; } .button:focus-visible { outline:2px solid #133a35; outline-offset:3px; }"
+      "description": "Solid lavender button with dark text. Used for the GitHub link in the header and the way home on the 404 page.",
+      "html": "<a href=\"#\" class=\"action\">GitHub</a>",
+      "css": ".action { display:inline-flex; align-items:center; gap:12px; min-height:44px; padding:12px 24px; border-radius:4px; background:#c6bbfa; color:#101215; font:600 16px/1.25 'Spline Sans Variable',sans-serif; text-decoration:none; } .action:hover { background:#f3f5fa; } .action:focus-visible { outline:3px solid #f3f5fa; outline-offset:4px; }"
     },
     {
       "name": "Note",
       "kind": "custom",
       "refersTo": "note",
-      "description": "Yellow box for the homepage pins and the article tips.",
-      "html": "<aside class=\"note\"><b>The books</b>I started with PHP and Laravel.</aside>",
-      "css": ".note { padding:18px 22px; border:2px solid; border-radius:9px; background:#ffedab; color:#133a35; font:500 17px/1.5 'Hanken Grotesk Variable',sans-serif; } .note b { display:block; margin-bottom:.4em; font:800 1.12em/1.25 'Bricolage Grotesque Variable',sans-serif; }"
+      "description": "Surface panel for article tips. No border, no shadow.",
+      "html": "<aside class=\"note\"><b>Pro tip</b>Read the error before you search.</aside>",
+      "css": ".note { padding:24px 32px; border-radius:4px; background:#1b1e23; color:#f3f5fa; font:400 18px/1.5 'Spline Sans Variable',sans-serif; } .note b { display:block; margin-bottom:.4em; font:600 1.12em/1.25 'Anybody Variable',sans-serif; }"
+    },
+    {
+      "name": "List row",
+      "kind": "custom",
+      "refersTo": "listTitle",
+      "description": "Full-width link row for projects and writing. Surface hover, underlined title on hover.",
+      "html": "<a class=\"entry\" href=\"#\"><span class=\"title\">A post title</span></a>",
+      "css": ".entry { display:grid; align-items:center; width:100%; min-height:44px; text-decoration:none; } .entry:hover { background:#1b1e23; } .entry:hover .title { text-decoration:underline; }"
     }
   ],
   "narrative": {
-    "northStar": "The Desk",
-    "overview": "A seal sits at a desk full of books, cables and plants. The site is light, warm and personal, and every page uses the same design.",
+    "northStar": "Frames",
+    "overview": "A dark, cool page with a viewfinder mark. Lavender brackets frame Sloosh on the homepage. Every page uses the same design.",
     "keyCharacteristics": [
-      "Ink green text on warm paper",
-      "Bricolage Grotesque titles with Hanken Grotesk text",
-      "One illustration as the only decoration",
-      "Two-column sections separated by one hairline",
-      "Yellow notes for side remarks"
+      "Cool dark greys: #101215 ground, #1b1e23 surface",
+      "Anybody titles with Spline Sans text, mono only for code",
+      "Lavender reserved for the GitHub action and the Sloosh brackets",
+      "Sections separated by space and surface bands, never rules",
+      "Full-width link rows with surface hover"
     ],
     "rules": [
-      { "name": "Orange is a mark", "body": "Orange marks title full stops, link underlines and the current page. It is not a text color.", "section": "colors" },
-      { "name": "Sentence case", "body": "Do not use uppercase labels. Use the mono font only for code.", "section": "typography" }
+      { "name": "Lavender is one action", "body": "Lavender marks the GitHub button and one emphasis per page, the brackets around Sloosh. It is not a general link color.", "section": "colors" },
+      { "name": "Sentence case", "body": "Do not use uppercase labels. Use the mono font only for code. Write metadata as running text without middots.", "section": "typography" }
     ],
     "dos": [
       "Do write in the first person, short and plain.",
-      "Do separate sections with one hairline.",
+      "Do separate sections with space and surface bands.",
       "Do stop all motion under prefers-reduced-motion."
     ],
     "donts": [
       "Don't put content in cards.",
-      "Don't use shadows, gradients or scroll effects.",
+      "Don't use shadows, gradients, pills or decorative rules between sections.",
       "Don't drift into a corporate resume."
     ]
   }

@@ -1,5 +1,5 @@
 ---
-import { ArrowLeft, ArrowUpRight, Plus } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import Base from "./Base.astro";
 import { metaData } from "../config";
 import { getRelatedPosts } from "../lib/agentContent";
@@ -61,88 +61,102 @@ const relatedPosts = await getRelatedPosts(slug);
 >
   <slot name="head" slot="head" />
   <article>
-    <header>
+    <header class="wrap">
       <a class="back" href="/blog/">
-        <ArrowLeft size={18} /> All posts
+        <ArrowLeft size={18} strokeWidth={1.75} /> All posts
       </a>
       <h1>{title}</h1>
-      <p>{description}</p>
-      <small>
-        <time datetime={publishedTime.slice(0, 10)}>{formatDate(publishedTime)}</time>
-        {modifiedTime && (
-          <>
-            {" "}· Updated{" "}
-            <time datetime={modifiedTime.slice(0, 10)}>{formatDate(modifiedTime)}</time>
-          </>
-        )}
-        {" "}· {readTime} · {category} · By {author}
-      </small>
+      <p class="description">{description}</p>
+      <p class="meta">
+        Published <time datetime={publishedTime.slice(0, 10)}>{formatDate(publishedTime)}</time>,{" "}
+        {readTime} read in {category}, by {author}.
+        {
+          modifiedTime && (
+            <>
+              {" "}Updated{" "}
+              <time datetime={modifiedTime.slice(0, 10)}>{formatDate(modifiedTime)}</time>.
+            </>
+          )
+        }
+      </p>
     </header>
 
-    <div class="body">
+    <div class="body wrap">
       <aside>
-        {tableOfContents.length > 0 && (
-          <>
-            <nav class="toc" aria-labelledby="toc-heading">
-              <h2 id="toc-heading">On this page</h2>
-              <ol role="list">
-                {tableOfContents.map((heading) => (
-                  <li class:list={[heading.depth === 3 && "sub"]}>
-                    <a href={`#${heading.slug}`}>{heading.text}</a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-            <details class="toc">
-              <summary>
-                On this page <Plus size={20} strokeWidth={3} />
-              </summary>
-              <ol role="list">
-                {tableOfContents.map((heading) => (
-                  <li class:list={[heading.depth === 3 && "sub"]}>
-                    <a href={`#${heading.slug}`}>{heading.text}</a>
-                  </li>
-                ))}
-              </ol>
-            </details>
-          </>
-        )}
+        {
+          tableOfContents.length > 0 && (
+            <>
+              <nav class="toc" aria-labelledby="toc-heading">
+                <h2 id="toc-heading">On this page</h2>
+                <ol role="list">
+                  {tableOfContents.map((heading) => (
+                    <li class:list={[heading.depth === 3 && "sub"]}>
+                      <a href={`#${heading.slug}`}>{heading.text}</a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+              <details class="toc">
+                <summary>
+                  On this page <Plus size={20} strokeWidth={1.75} />
+                </summary>
+                <ol role="list">
+                  {tableOfContents.map((heading) => (
+                    <li class:list={[heading.depth === 3 && "sub"]}>
+                      <a href={`#${heading.slug}`}>{heading.text}</a>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            </>
+          )
+        }
       </aside>
       <div class="content">
         <div class="prose" data-article-content>
           <slot />
         </div>
         <footer>
-          {tags.length > 0 && <small>{tags.join(" · ")}</small>}
-          <a href={`/blog/${slug}/index.md`}>
-            Read as Markdown <ArrowUpRight size={18} />
-          </a>
+          {
+            tags.length > 0 && (
+              <p class="tags">
+                Tags: {tags.join(", ")}
+              </p>
+            )
+          }
+          <a class="markdown" href={`/blog/${slug}/index.md`}>Read as Markdown</a>
         </footer>
       </div>
     </div>
 
-    {relatedPosts.length > 0 && (
-      <nav class="more" aria-labelledby="more-heading">
-        <h2 id="more-heading">Keep reading</h2>
-        <ul role="list">
-          {relatedPosts.map(({ data }) => (
-            <li>
-              <a href={`/blog/${data.slug}/`}>
-                <span data-post-title>{data.title}</span>
-                <ArrowUpRight size={20} />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )}
+    {
+      relatedPosts.length > 0 && (
+        <nav class="more band" aria-labelledby="more-heading">
+          <h2 id="more-heading">Keep reading</h2>
+          <ul role="list">
+            {relatedPosts.map(({ data }) => (
+              <li>
+                <a class="entry" href={`/blog/${data.slug}/`}>
+                  <span class="title" data-post-title>
+                    {data.title}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
   </article>
 </Base>
 
 <script>
-  const codeBlocks = document.querySelectorAll<HTMLElement>(
-    "[data-article-content] pre",
-  );
+  // Safari does not let the keyboard reach a scrolling table without a tabindex.
+  for (const table of document.querySelectorAll<HTMLElement>("[data-article-content] table")) {
+    if (table.scrollWidth > table.clientWidth) table.tabIndex = 0;
+  }
+
+  const codeBlocks = document.querySelectorAll<HTMLElement>("[data-article-content] pre");
 
   codeBlocks.forEach((pre) => {
     if (pre.parentElement?.classList.contains("article-code-block")) return;
@@ -152,15 +166,14 @@ const relatedPosts = await getRelatedPosts(slug);
       name.startsWith("language-"),
     );
     const source = (code?.textContent ?? pre.textContent ?? "").trimStart();
-    const inferredLanguage = source.startsWith("{") || source.startsWith("[")
-      ? "json"
-      : /^(project-root\/|[├└│])/m.test(source)
-        ? "tree"
-        : "code";
+    const inferredLanguage =
+      source.startsWith("{") || source.startsWith("[")
+        ? "json"
+        : /^(project-root\/|[├└│])/m.test(source)
+          ? "tree"
+          : "code";
     const language =
-      pre.dataset.language ||
-      languageClass?.replace("language-", "") ||
-      inferredLanguage;
+      pre.dataset.language || languageClass?.replace("language-", "") || inferredLanguage;
     const wrapper = document.createElement("div");
     const toolbar = document.createElement("div");
     const label = document.createElement("span");
@@ -233,63 +246,61 @@ const relatedPosts = await getRelatedPosts(slug);
 
 <style>
   header {
-    padding: clamp(24px, 3vw, 48px) 0 clamp(36px, 4vw, 60px);
+    padding: var(--s7) 0 var(--s8);
   }
-  .back,
-  footer a {
-    display: flex;
+  .back {
+    display: inline-flex;
     align-items: center;
-    gap: 0.42em;
-    width: fit-content;
-    padding-block: 5px;
+    gap: var(--s2);
+    min-height: var(--target);
+    font-size: var(--label);
   }
   h1 {
-    max-width: 19ch;
-    margin-top: 0.6em;
-    font-size: clamp(35px, 4.9vw, 76px);
-    overflow-wrap: break-word;
-    text-wrap: balance;
+    max-width: 22ch;
+    margin-top: var(--s4);
+    font-size: var(--headline);
   }
-  header p {
+  .description {
     max-width: 60ch;
-    margin: 1.3em 0 1em;
-    font-size: clamp(17px, 1.5vw, 22px);
+    margin-top: var(--s5);
+    font-size: var(--intro);
+    color: var(--text-muted);
+  }
+  header .meta {
+    margin-top: var(--s4);
   }
 
   .body {
     display: grid;
     grid-template-columns: 34% minmax(0, 1fr);
-    padding: clamp(36px, 4vw, 60px) 0 6vw;
-    border-top: 1px solid var(--line);
+    gap: var(--s6);
+    padding-bottom: var(--s9);
   }
   nav.toc {
     position: sticky;
-    top: 32px;
-    max-height: calc(100svh - 64px);
-    padding-right: 4vw;
+    top: var(--s6);
+    max-height: calc(100svh - var(--s8));
     overflow-y: auto;
+    padding-right: var(--s6);
   }
   .toc h2 {
-    font-size: 19px;
-    letter-spacing: -0.025em;
+    font-size: var(--compact);
   }
   .toc ol {
-    margin: 18px 0 0;
-    padding: 0;
+    margin-top: var(--s4);
     list-style: none;
   }
   .toc a {
-    display: block;
-    padding: 5px 0;
-    font-size: 16px;
-    font-weight: 600;
+    display: flex;
+    align-items: center;
+    min-height: var(--target);
+    padding-block: var(--s2);
+    font-size: var(--label);
+    font-weight: var(--strong);
     line-height: 1.3;
   }
-  .toc a:focus-visible {
-    outline-offset: -2px;
-  }
   .toc .sub {
-    padding-left: 18px;
+    padding-left: var(--s5);
   }
   details.toc {
     display: none;
@@ -298,8 +309,9 @@ const relatedPosts = await getRelatedPosts(slug);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 18px;
-    font: 800 19px var(--font-display);
+    min-height: var(--target);
+    padding: var(--s3) var(--s5);
+    font: var(--display-weight) var(--compact) / 1.16 var(--display);
     letter-spacing: -0.025em;
     cursor: pointer;
     list-style: none;
@@ -308,14 +320,14 @@ const relatedPosts = await getRelatedPosts(slug);
     display: none;
   }
   summary :global(svg) {
-    transition: transform 0.2s;
+    transition: transform var(--ease);
   }
-  [open] summary :global(svg) {
+  details[open] summary :global(svg) {
     transform: rotate(45deg);
   }
 
   .content {
-    max-width: 760px;
+    max-width: 70ch;
   }
   .prose :global(section > :first-child) {
     margin-top: 0;
@@ -323,39 +335,35 @@ const relatedPosts = await getRelatedPosts(slug);
   .prose :global(.article-code-block) {
     margin: 1.7em 0;
     overflow: hidden;
-    border-radius: 9px;
-    background: var(--ink);
-    color: #f4f1e4;
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
   }
   .prose :global(.article-code-block pre) {
     margin: 0;
-    border-radius: 0 0 9px 9px;
-    padding-top: 4px;
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding-top: var(--s1);
   }
   .prose :global(pre:focus-visible) {
-    outline: 2px solid var(--yellow);
+    outline: 3px solid var(--text);
     outline-offset: -3px;
   }
   .prose :global(.article-code-toolbar) {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 22px;
-    color: #a9c2b7;
-    font: 600 14px var(--font-body);
+    padding: 0 var(--s5);
+    color: var(--text-muted);
+    font: var(--strong) var(--caption) var(--sans);
   }
   .prose :global(.article-code-copy) {
-    min-width: 44px;
-    min-height: 44px;
-    color: var(--yellow);
-    font-weight: 700;
+    min-width: var(--target);
+    min-height: var(--target);
+    color: var(--text);
+    font-weight: var(--strong);
   }
   .prose :global(.article-code-copy:hover) {
     text-decoration: underline;
-  }
-  .prose :global(.article-code-copy:focus-visible) {
-    outline-color: var(--yellow);
-    outline-offset: -4px;
   }
   .prose :global(.article-code-status) {
     position: absolute;
@@ -366,78 +374,70 @@ const relatedPosts = await getRelatedPosts(slug);
   }
 
   footer {
-    margin-top: 3.5em;
+    margin-top: var(--s8);
   }
-  footer small {
-    display: block;
-    margin-bottom: 1em;
+  .tags {
+    margin-bottom: var(--s4);
+    font-size: var(--caption);
+    color: var(--text-muted);
+  }
+  .markdown {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    font-weight: var(--strong);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
 
   .more {
     display: grid;
     grid-template-columns: 34% minmax(0, 1fr);
-    padding: clamp(36px, 4vw, 60px) 0;
-    border-top: 1px solid var(--line);
+    gap: var(--s6);
   }
   .more h2 {
-    font-size: clamp(27px, 2.5vw, 36px);
+    font-size: var(--title);
   }
   .more ul {
-    max-width: 760px;
-    margin: 0;
-    padding: 0;
+    max-width: 70ch;
     list-style: none;
   }
-  .more li + li {
-    margin-top: 1em;
-    padding-top: 1em;
-    border-top: 1px solid var(--line-soft);
-  }
-  .more a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    font: 700 clamp(19px, 1.6vw, 25px)/1.22 var(--font-display);
+  .more .title {
+    font: var(--display-weight) var(--intro) / 1.3 var(--display);
     letter-spacing: -0.025em;
   }
-  .more a :global(svg) {
-    flex-shrink: 0;
-  }
 
-  @media (max-width: 1000px) {
+  @media (max-width: 62.5rem) {
     .body {
       grid-template-columns: minmax(0, 1fr);
-      gap: 34px;
-      padding-bottom: 54px;
+      padding-bottom: var(--s8);
     }
     .more {
       grid-template-columns: minmax(0, 1fr);
-      gap: 26px;
+      gap: var(--s5);
     }
     nav.toc {
       display: none;
     }
     details.toc {
       display: block;
-      border: 2px solid;
-      border-radius: 9px;
-      background: var(--note);
+      border-radius: var(--radius);
+      background: var(--surface);
     }
-    .toc ol {
+    details.toc ol {
       margin: 0;
-      padding: 0 18px 14px;
-    }
-    .toc a {
-      padding: 9px 0;
+      padding: 0 var(--s5) var(--s4);
     }
   }
-  @media (max-width: 580px) {
+  @media (max-width: 36rem) {
+    header {
+      padding-block: var(--s6) var(--s7);
+    }
     .prose :global(pre) {
-      padding-inline: 16px;
+      padding-inline: var(--s4);
     }
     .prose :global(.article-code-toolbar) {
-      padding-inline: 16px;
+      padding-inline: var(--s4);
     }
   }
 </style>

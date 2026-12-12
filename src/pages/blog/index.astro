@@ -1,5 +1,4 @@
 ---
-import { ArrowUpRight } from "lucide-react";
 import Base from "../../layouts/Base.astro";
 import { getPosts, serializePost } from "../../lib/agentContent";
 import { formatDate } from "../../lib/formatDate";
@@ -11,104 +10,104 @@ const posts = (await getPosts()).map(serializePost);
   title="Blog: AI agents, TypeScript and macOS"
   description="Field notes on AI agents, Claude Code, Codex, TypeScript, macOS and Windows: agent setups, open-source lessons, and fixes I would rather not rediscover."
 >
-  <section>
-    <div class="intro">
-      <h1>Field notes<i>.</i></h1>
+  <section class="wrap blog-index">
+    <header>
+      <h1>Writing</h1>
       <p>
         TypeScript edge cases, agent setups, open-source lessons, and fixes I would rather not
         rediscover.
       </p>
-      <a href="/blog/index.md">
-        Read as Markdown <ArrowUpRight size={18} />
-      </a>
-      <a href="/rss.xml">
-        RSS feed <ArrowUpRight size={18} />
-      </a>
-    </div>
+      <nav aria-label="Blog feeds">
+        <a href="/blog/index.md">Read as Markdown</a>
+        <a href="/rss.xml">RSS feed</a>
+      </nav>
+    </header>
     <ol role="list">
-      {posts.map((post) => (
-        <li>
-          <a href={`/blog/${post.slug}/`}>
-            <h2 data-post-title>{post.title}</h2>
-            <ArrowUpRight size={24} />
-          </a>
-          <p>{post.excerpt}</p>
-          <small>
-            <time datetime={post.published}>{formatDate(post.published)}</time> · {post.readTime} ·{" "}
-            {post.category}
-          </small>
-        </li>
-      ))}
+      {
+        posts.map((post) => (
+          <li>
+            <a class="entry" href={`/blog/${post.slug}/`}>
+              <time datetime={post.published}>{formatDate(post.published)}</time>
+              <span class="main">
+                <span class="title" data-post-title>
+                  {post.title}
+                </span>
+                <span class="excerpt">{post.excerpt}</span>
+                <span class="meta">
+                  {post.readTime} read in {post.category}
+                </span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
     </ol>
   </section>
 </Base>
 
 <style>
-  section {
-    display: grid;
-    grid-template-columns: 34% 1fr;
-    padding: clamp(28px, 4vw, 64px) 0 8vw;
+  .blog-index {
+    padding-block: var(--s7) var(--s9);
   }
-  .intro {
-    position: sticky;
-    top: 40px;
-    align-self: start;
-    padding-right: 3vw;
+  header {
+    margin-bottom: var(--s8);
   }
-  h1 {
-    font-size: clamp(44px, 5vw, 76px);
+  header p {
+    max-width: 52ch;
+    margin-top: var(--s5);
+    font-size: var(--intro);
+    color: var(--text-muted);
   }
-  .intro p {
-    max-width: 34ch;
-    margin: 1.2em 0;
-    font-size: clamp(17px, 1.4vw, 20px);
-  }
-  a {
+  header nav {
     display: flex;
-    align-items: center;
-    gap: 0.42em;
-    width: fit-content;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s6);
+    margin-top: var(--s6);
   }
-  .intro a {
-    padding-block: 5px;
+  header nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    font-size: var(--label);
+    font-weight: var(--strong);
+    text-decoration: underline;
+  }
+  header nav a:hover {
+    text-decoration-thickness: 2px;
   }
   ol {
-    margin: 0;
-    padding: 0;
     list-style: none;
   }
-  li + li {
-    margin-top: 2em;
-    padding-top: 2em;
-    border-top: 1px solid var(--line-soft);
+  .entry {
+    grid-template-columns: 20% 1fr;
   }
-  li a {
-    justify-content: space-between;
-    gap: 20px;
-    width: 100%;
+  .entry time {
+    align-self: start;
+    padding-top: 0.35em;
   }
-  li a :global(svg) {
-    flex-shrink: 0;
+  .main {
+    display: grid;
+    gap: var(--s2);
   }
-  h2 {
-    font-size: clamp(23px, 2.1vw, 33px);
-    font-weight: 700;
-    line-height: 1.16;
+  .title {
+    font: var(--display-weight) var(--intro) / 1.3 var(--display);
     letter-spacing: -0.025em;
-    text-wrap: balance;
   }
-  li p {
+  .excerpt {
     max-width: 62ch;
-    margin: 0.7em 0 0.8em;
+    color: var(--text-muted);
   }
-  @media (max-width: 840px) {
-    section {
-      grid-template-columns: 1fr;
-      gap: 44px;
-      padding-bottom: 54px;
+  @media (max-width: 46rem) {
+    .blog-index {
+      padding-block: var(--s6) var(--s8);
     }
-    .intro {
-      position: static;
+    header {
+      margin-bottom: var(--s6);
+    }
+    .entry {
+      grid-template-columns: 1fr;
+      gap: var(--s2);
+      padding-block: var(--s4);
     }
   }
 </style>

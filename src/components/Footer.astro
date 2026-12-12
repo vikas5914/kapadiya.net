@@ -11,43 +11,71 @@ const links = [
 ];
 ---
 
-<footer>
-  {links.map(([name, url]) => (
-    <a
-      href={url}
-      target={url.startsWith("http") ? "_blank" : undefined}
-      rel={url.startsWith("http") ? "noopener" : undefined}
-    >{name}</a>
-  ))}
-  <a href="#top" aria-label="Back to top">
-    <ArrowUp size={22} />
+<footer class="end wrap">
+  <nav class="social" aria-label="Contact">
+    {
+      links.map(([name, url]) => (
+        <a
+          href={url}
+          target={url.startsWith("http") ? "_blank" : undefined}
+          rel={url.startsWith("http") ? "noopener" : undefined}
+        >
+          {name}
+        </a>
+      ))
+    }
+  </nav>
+  <a class="home" href="#top">
+    Back to top <ArrowUp size={18} strokeWidth={1.75} aria-hidden="true" />
   </a>
 </footer>
 
 <style>
-  footer {
+  .end {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 clamp(20px, 3vw, 46px);
-    padding: 16px 0;
-    border-top: 1px solid var(--line);
-    font-size: 16px;
+    justify-content: space-between;
+    gap: var(--s5);
+    padding-block: var(--s7);
+    font-size: var(--label);
   }
-  a {
-    display: grid;
-    place-items: center;
-    min-width: 24px;
-    min-height: 44px;
+  .social {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2) var(--s6);
   }
-  a:last-child {
-    margin-left: auto;
+  .social a,
+  .end .home {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--target);
+    min-height: var(--target);
   }
-  @media (max-width: 580px) {
-    footer {
-      padding-block: 10px;
-      gap: 0 clamp(8px, 3.4vw, 20px);
-      font-size: clamp(12px, 3.6vw, 15px);
+  .social a {
+    justify-content: center;
+  }
+  .end .home {
+    gap: var(--s3);
+  }
+  @media (max-width: 64rem) {
+    .social {
+      column-gap: var(--s5);
+    }
+  }
+  @media (max-width: 44rem) {
+    .end {
+      gap: var(--s2);
+      padding-block: var(--s6);
+    }
+    .social {
+      column-gap: var(--s4);
+    }
+  }
+  @media (max-width: 18rem) {
+    .end .social {
+      gap: var(--s2);
     }
   }
 </style>

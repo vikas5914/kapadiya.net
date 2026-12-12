@@ -38,7 +38,7 @@ const projects = [
   {
     name: "google-photos-backup",
     title: "Google Photos Backup",
-    story: "I wanted my photo library on my own drive.",
+    summary: "Back up your Google Photos library to a local drive with Playwright.",
     description:
       "Pull a full Google Photos library down with Playwright. No official bulk export that didn't suck.",
     stars: "261",
@@ -48,7 +48,7 @@ const projects = [
   {
     name: "helium-drm-fixer",
     title: "Helium DRM Fixer",
-    story: "I wanted Netflix to work in Helium.",
+    summary: "Restore Widevine to play Netflix in the Helium browser.",
     description:
       "CLI that puts Widevine back into the Helium browser so Netflix and friends work.",
     stars: "82",
@@ -58,7 +58,7 @@ const projects = [
   {
     name: "astro-takumi",
     title: "Astro Takumi",
-    story: "Every new post needed a preview image.",
+    summary: "Generate a social preview image for each Astro post. This site uses it.",
     description: "OG image generation for Astro. This site runs on it.",
     stars: "32",
     url: "https://github.com/vikas5914/astro-takumi",
@@ -67,7 +67,7 @@ const projects = [
   {
     name: "sumie",
     title: "Sumie",
-    story: "I wanted to run PHP on an iPhone.",
+    summary: "Read manga on an iPhone with an app built in PHP.",
     description: "Manga reader for iOS, built with NativePHP Mobile.",
     stars: "2",
     url: "https://github.com/vikas5914/sumie",

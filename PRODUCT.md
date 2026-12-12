@@ -29,7 +29,7 @@ AI engineer building Sloosh (an AI image and video studio). A decade of shipping
 
 ## Brand Personality
 
-Precise, understated, technical. Quiet confidence with a sense of humor — the light Desk design (a seal at a desk, ink green on warm paper, plain sentences) says craft without shouting. The voice is direct and specific; specifics over adjectives.
+Precise, understated, technical. Quiet confidence with a sense of humor — the dark Frames design (a viewfinder mark, cool greys, lavender brackets around Sloosh, plain sentences) says craft without shouting. The voice is direct and specific; specifics over adjectives.
 
 ## Anti-references
 

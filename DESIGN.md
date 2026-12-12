@@ -1,118 +1,115 @@
 ---
 name: kapadiya.net
-description: Light, illustrated personal site — the Desk design system
+description: Dark, precise personal site — the Frames design system
 colors:
-  paper: "#fdfcf5"
-  ink: "#133a35"
-  ink-soft: "#4b675b"
-  orange: "#ef6324"
-  burnt: "#b73803"
-  yellow: "#ffde6c"
-  note: "#ffedab"
-  note-code: "#fff8dc"
-  tint: "#f1f1e4"
-  line: "#b9c6b8"
-  line-soft: "#cfd8cb"
-  pin-border: "#1d3026"
-  pin-active: "#143c30"
-  note-ink: "#233023"
-  code-text: "#f4f1e4"
-  code-muted: "#a9c2b7"
-  code-string: "#bfe29a"
-  code-keyword: "#ffa07a"
-  code-function: "#8fdde0"
+  bg: "#101215"
+  surface: "#1b1e23"
+  text: "#f3f5fa"
+  text-muted: "#adb5c3"
+  accent: "#c6bbfa"
+  line: "#7d8698"
+  code-text: "#f3f5fa"
+  code-muted: "#adb5c3"
+  code-comment: "#9aa3b2"
+  code-string: "#9fd8c9"
+  code-keyword: "#a5c8ff"
+  code-function: "#8fe3e0"
   code-type: "#b3cdff"
-  code-parameter: "#f5b8d2"
-  code-property: "#ffc68a"
-  code-punctuation: "#c6d4ca"
-  tweet-blue: "#1d9bf0"
+  code-parameter: "#d9b8ec"
+  code-property: "#a8dcb5"
+  code-constant: "#c6bbfa"
+  tweet-blue: "#63b3f7"
 typography:
   display:
-    fontFamily: "Bricolage Grotesque Variable, sans-serif"
-    fontSize: "clamp(40px, 5.45vw, 85px)"
-    fontWeight: 800
-    lineHeight: 1
+    fontFamily: "Anybody Variable, Arial, sans-serif"
+    fontSize: "clamp(44px, 6.65vw, 96px)"
+    fontWeight: 600
+    lineHeight: 1.05
     letterSpacing: "-0.04em"
   articleTitle:
-    fontFamily: "Bricolage Grotesque Variable, sans-serif"
-    fontSize: "clamp(35px, 4.9vw, 76px)"
-    fontWeight: 800
-    lineHeight: 1
+    fontFamily: "Anybody Variable, Arial, sans-serif"
+    fontSize: "clamp(36px, 1.5rem + 3vw, 68px)"
+    fontWeight: 600
+    lineHeight: 1.05
     letterSpacing: "-0.04em"
   heading:
-    fontFamily: "Bricolage Grotesque Variable, sans-serif"
-    fontSize: "clamp(27px, 2.5vw, 36px)"
-    fontWeight: 800
+    fontFamily: "Anybody Variable, Arial, sans-serif"
+    fontSize: "clamp(32px, 1.5rem + 1.85vw, 52px)"
+    fontWeight: 600
     lineHeight: 1.12
-    letterSpacing: "-0.03em"
+    letterSpacing: "-0.025em"
   listTitle:
-    fontFamily: "Bricolage Grotesque Variable, sans-serif"
-    fontSize: "clamp(23px, 2.1vw, 33px)"
-    fontWeight: 700
-    lineHeight: 1.16
+    fontFamily: "Anybody Variable, Arial, sans-serif"
+    fontSize: "clamp(20px, 1rem + 0.55vw, 24px)"
+    fontWeight: 600
+    lineHeight: 1.3
     letterSpacing: "-0.025em"
   contentsTitle:
-    fontFamily: "Bricolage Grotesque Variable, sans-serif"
-    fontSize: "19px"
-    fontWeight: 800
+    fontFamily: "Anybody Variable, Arial, sans-serif"
+    fontSize: "20px"
+    fontWeight: 600
     letterSpacing: "-0.025em"
   body:
-    fontFamily: "Hanken Grotesk Variable, sans-serif"
-    fontSize: "17px"
-    fontWeight: 500
-    lineHeight: 1.44
+    fontFamily: "Spline Sans Variable, Arial, sans-serif"
+    fontSize: "18px"
+    fontWeight: 400
+    lineHeight: 1.5
   prose:
-    fontFamily: "Hanken Grotesk Variable, sans-serif"
-    fontSize: "clamp(17px, 1.3vw, 19px)"
-    fontWeight: 500
+    fontFamily: "Spline Sans Variable, Arial, sans-serif"
+    fontSize: "18px"
+    fontWeight: 400
     lineHeight: 1.65
   small:
-    fontFamily: "Hanken Grotesk Variable, sans-serif"
+    fontFamily: "Spline Sans Variable, Arial, sans-serif"
     fontSize: "15px"
-    fontWeight: 500
+    fontWeight: 400
   code:
-    fontFamily: "Geist Mono Variable, monospace"
+    fontFamily: "Spline Sans Mono Variable, monospace"
     fontSize: "14.5px"
     fontWeight: 450
     lineHeight: 1.65
+  ogHomeTitle:
+    fontFamily: "Anybody"
+    fontSize: "92px"
+    fontWeight: 600
   ogTitle:
-    fontFamily: "Bricolage Grotesque"
+    fontFamily: "Anybody"
     fontSize: "70px"
-    fontWeight: 800
+    fontWeight: 600
   ogTitleLong:
-    fontFamily: "Bricolage Grotesque"
+    fontFamily: "Anybody"
     fontSize: "54px"
-    fontWeight: 800
+    fontWeight: 600
   ogBrand:
-    fontFamily: "Bricolage Grotesque"
+    fontFamily: "Anybody"
     fontSize: "28px"
-    fontWeight: 800
+    fontWeight: 600
   ogBody:
-    fontFamily: "Hanken Grotesk"
+    fontFamily: "Spline Sans"
     fontSize: "25px"
     fontWeight: 400
   ogMeta:
-    fontFamily: "Hanken Grotesk"
+    fontFamily: "Spline Sans"
     fontSize: "22px"
     fontWeight: 400
 rounded:
-  code: "5px"
-  box: "9px"
-  button: "30px"
+  code: "4px"
+  box: "4px"
+  button: "4px"
   round: "100%"
 components:
   button:
-    backgroundColor: "{colors.ink}"
-    textColor: "#ffffff"
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.bg}"
     rounded: "{rounded.button}"
-    padding: "14px 24px"
+    padding: "12px 24px"
   note:
-    backgroundColor: "{colors.note}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
     rounded: "{rounded.box}"
-    padding: "18px 22px"
+    padding: "24px 32px"
   code-block:
-    backgroundColor: "{colors.ink}"
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.code-text}"
     rounded: "{rounded.box}"
     padding: "20px 22px"
@@ -122,52 +119,55 @@ components:
 
 ## 1. Overview
 
-**Creative direction: "The Desk"**
+**Creative direction: "Frames"**
 
-A seal sits at a desk full of books, cables and plants. The site is light, warm and personal, and it reads like a person talking. Every page uses the same design.
+A dark, cool page with a viewfinder mark. Lavender brackets frame the one word that matters on the homepage: Sloosh. Every page uses the same design.
 
 - `src/layouts/Base.astro` is the one page shell: header, main, footer.
-- `src/assets/styles/global.css` holds the tokens, the reset, the button and the long-form text styles (`.prose`).
+- `src/assets/styles/global.css` holds the tokens, the reset, the action button, the list rows and the long-form text styles (`.prose`).
 - Page styles live in each `.astro` file. There is no CSS framework.
+- `src/components/FrameLoop.astro` holds the homepage loop alone: markup, style and script. Replace that file to change the animation.
 
 ## 2. Color
 
-- **Paper** #fdfcf5 is the background of every page. **Ink** #133a35 is the text.
-- **Ink soft** #4b675b is for dates, tags and other small details.
-- **Orange** #ef6324 marks the full stop after a page title, link underlines in text, and the current page in the header. It is too light for text.
-- **Burnt** #b73803 is the hover color and the list marker color.
-- **Yellow** #ffde6c is for the pins and for controls on ink. **Note** #ffedab is for notes and tips.
-- **Tint** #f1f1e4 is the background of inline code and quotes.
-- **Line** #b9c6b8 separates page sections. **Line soft** #cfd8cb separates items in a list.
-- The syntax colors and the tweet badge blue stay inside code blocks and tweets.
+All ratios use relative sRGB luminance, rounded to two decimals.
+
+- **Bg** #101215 is the background of every page. **Surface** #1b1e23 is the band behind writing lists, code and tips.
+- **Text** #f3f5fa on bg is 17.20:1. On surface it is 15.32:1.
+- **Text muted** #adb5c3 on bg is 9.09:1. On surface it is 8.10:1. Use it for dates, excerpts and metadata.
+- **Accent** #c6bbfa (lavender) on bg is 10.62:1. On surface it is 9.46:1. Bg text on accent is 10.62:1. Use accent only for the GitHub action button, the homepage button on the 404 page, and the Sloosh viewfinder (its brackets and arrow).
+- **Line** #7d8698 on bg is 5.12:1. On surface it is 4.56:1. Use it only in tables and form controls, never as a section rule.
+- Links in prose use the normal text color with an underline.
+- The syntax colors all pass 4.5:1 on surface: text 15.32, comment #9aa3b2 6.57, string #9fd8c9 10.46, keyword #a5c8ff 9.79, function #8fe3e0 11.33, type #b3cdff 10.42, parameter #d9b8ec 9.56, property #a8dcb5 10.80, constant #c6bbfa 9.46. The tweet badge blue #63b3f7 on surface is 7.42:1.
 
 ## 3. Type
 
-- **Bricolage Grotesque** is for titles and for post and project links. **Hanken Grotesk** is for all other text. **Geist Mono** is only for code.
+- **Anybody** is for titles and for post and project links. **Spline Sans** is for all other text. **Spline Sans Mono** is only for code.
 - Use sentence case. Do not use uppercase labels.
-- Titles are heavy and tight: weight 800, line height 1, letter spacing -0.04em.
-- Keep long text below about 760px wide.
+- Titles use weight 600 and tight spacing. The hero is `clamp(44px, 6.65vw, 96px)` at line height 1.05. On phones the homepage hero is `clamp(40px, 13vw, 80px)`. Article titles are smaller, because they are longer.
+- Keep long text near 65 to 75 characters wide.
 
 ## 4. Layout
 
-- The page is at most 1510px wide.
-- On wide screens, sections have two columns: 34% for the heading, the rest for the content. They become one column below 840px. Articles change below 1000px.
-- Separate sections with one hairline. Do not put content in cards.
-- Article and blog index side columns stay in view while the reader scrolls.
+- The page measure is 78rem, with a gutter that shrinks on small screens.
+- Sections separate with space and the surface band, never with a rule. Do not put content in cards.
+- List rows are full-width links with a surface hover. They stay usable from the keyboard.
+- Article side columns stay in view on wide screens. Below 1000px the contents list becomes a disclosure above the text.
 
 ## 5. Components
 
-- **Header:** the seal avatar and the site name, then Projects, Blog and Email. It scrolls away with the page.
-- **Button:** a solid ink pill with white text. It turns burnt on hover. Use one per view.
-- **Note:** a yellow box with a 2px ink border and a 9px radius. The homepage pins and the article tips use it.
-- **Code block:** light text on ink with a 9px radius, the language name and a Copy button.
-- **Illustration:** the seal at its desk. It is on the homepage, the 404 page and the social preview images. It is the only decoration.
+- **Header:** the frame mark and the name, then Projects, Writing, Email and the lavender GitHub button. On the homepage the link for the section in view carries `aria-current`. On the blog index Writing carries `aria-current="page"`. In a post it carries `aria-current="true"`.
+- **Action:** a solid lavender button with dark text. Use it for the GitHub link in the header and for the way home on the 404 page.
+- **Note:** a surface panel with no border and a 4px radius. Article tips use it.
+- **Code block:** light text on surface with a 4px radius, the language name and a Copy button.
+- **Loop:** the homepage sculpture. A slider and two buttons step through 60 frames. It moves only on input.
 
 ## 6. Rules
 
-- Write in the first person. Be short and plain.
-- Introduce the person first, then the projects, then the blog.
-- Do not use shadows, gradients or scroll effects.
-- Keep a visible focus ring on every control: ink on paper, yellow on ink.
-- Motion is small hover and open states, plus the quiet homepage scene in `DeskScene.astro`: the seal breathes and dozes off, the last lines of code type themselves, and the coffee steams. Do not add more. All of it stops under `prefers-reduced-motion`.
-- Links to other sites open in a new tab.
+- Write in the first person. Be short and plain. Write metadata as running text, for example "11 Sept 2026, 6 min read". Do not join metadata with middots or bullets.
+- Introduce the person first, then the projects, then the writing.
+- Do not use shadows, gradients, pills, cards, decorative numbers or uppercase eyebrow labels.
+- Keep touch targets at 44px for controls. Inline prose links are exempt.
+- Keep a visible focus ring on every control.
+- Motion is 150 to 400ms, opacity and transform only, and nothing runs without input. All of it stops under `prefers-reduced-motion`.
+- Links to other sites open in a new tab. Links inside the site stay in the same tab and carry no external arrow.
