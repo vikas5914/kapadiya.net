@@ -42,6 +42,14 @@ const outline =
   </g>
 </svg>
 
+<script>
+  const layers = document.querySelectorAll(".seal, .extras");
+  new IntersectionObserver((entries) => {
+    const visible = entries[entries.length - 1].isIntersecting;
+    layers.forEach((layer) => layer.classList.toggle("offscreen", !visible));
+  }).observe(layers[0]);
+</script>
+
 <style>
   img {
     width: 100%;
@@ -86,6 +94,10 @@ const outline =
   .late {
     animation-delay: 1.7s;
   }
+  .offscreen,
+  .offscreen * {
+    animation-play-state: paused;
+  }
 
   @keyframes breathe {
     50% {
@@ -127,10 +139,10 @@ const outline =
       animation-timing-function: steps(9, end);
     }
     45%,
-    97% {
+    96.9% {
       transform: translateX(54px);
-      animation-timing-function: step-end;
     }
+    97%,
     100% {
       transform: none;
     }
