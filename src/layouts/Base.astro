@@ -3,6 +3,7 @@ import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import WebMcp from "../components/WebMcp.astro";
+import { metaData } from "../config";
 
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/hanken-grotesk";
@@ -35,17 +36,21 @@ const { author, ...head } = Astro.props;
       content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1"
     />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={metaData.name} href="/rss.xml" />
     <BaseHead {...head} />
     {author && <meta name="author" content={author} />}
     <slot name="head" />
   </head>
   <body>
+    {/* Without email_off, Cloudflare rewrites mailto links to a URL that is a 404 without JavaScript. */}
+    <!--email_off-->
     <a class="skip-link" href="#main-content">Skip to content</a>
     <Header />
     <main id="main-content">
       <slot />
     </main>
     <Footer />
+    <!--/email_off-->
     <WebMcp />
   </body>
 </html>

@@ -43,12 +43,29 @@ export async function getPosts() {
   return sortPosts(await getCollection("posts"));
 }
 
+/** Two or three posts: the third is left out when it shares no tag or category. */
+export async function getRelatedPosts(slug: string) {
+  const posts = await getPosts();
+  const current = posts.find((post) => post.data.slug === slug);
+  if (!current) return [];
+
+  const score = ({ data }: Post) =>
+    data.tags.filter((tag) => current.data.tags.includes(tag)).length * 2 +
+    Number(data.category === current.data.category);
+
+  return posts
+    .filter((post) => post !== current)
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, 3)
+    .filter((post, i) => i < 2 || score(post) > 0);
+}
+
 export function getProfilePayload() {
   return {
     version: API_VERSION,
     profile: {
       name: metaData.name,
-      title: "AI Engineer at Shopos AI",
+      title: "AI Engineer at ShopOS",
       description: metaData.description,
       url: metaData.baseUrl,
       topics: skillGroups.flatMap((group) => group.items),
@@ -258,7 +275,7 @@ export async function renderHomeMarkdown() {
     "",
     "## About",
     "",
-    "AI engineer at Shopos AI working on agent workflows, LLM APIs, and the TypeScript and Python services underneath them.",
+    "AI engineer building [Sloosh](https://sloosh.ai/), an AI image and video studio.",
     "",
     "## Selected projects",
     "",

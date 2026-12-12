@@ -1,8 +1,8 @@
 ---
-import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Plus } from "lucide-react";
 import Base from "./Base.astro";
 import { metaData } from "../config";
-import { getPosts } from "../lib/agentContent";
+import { getRelatedPosts } from "../lib/agentContent";
 import { formatDate } from "../lib/formatDate";
 
 interface ArticleHeading {
@@ -45,10 +45,7 @@ const publishedTime = new Date(date).toISOString();
 const modifiedTime = updated ? new Date(updated).toISOString() : undefined;
 const tableOfContents = headings.filter(({ depth }) => depth === 2 || depth === 3);
 
-const posts = await getPosts();
-const currentIndex = posts.findIndex((post) => post.data.slug === slug);
-const newerPost = posts[currentIndex - 1];
-const olderPost = posts[currentIndex + 1];
+const relatedPosts = await getRelatedPosts(slug);
 ---
 
 <Base
@@ -124,24 +121,19 @@ const olderPost = posts[currentIndex + 1];
       </div>
     </div>
 
-    {(newerPost || olderPost) && (
-      <nav class="more" aria-label="More posts">
-        {newerPost && (
-          <a href={`/blog/${newerPost.data.slug}/`}>
-            <small>
-              <ArrowLeft size={16} /> Newer post
-            </small>
-            <span data-post-title>{newerPost.data.title}</span>
-          </a>
-        )}
-        {olderPost && (
-          <a class="older" href={`/blog/${olderPost.data.slug}/`}>
-            <small>
-              Older post <ArrowRight size={16} />
-            </small>
-            <span data-post-title>{olderPost.data.title}</span>
-          </a>
-        )}
+    {relatedPosts.length > 0 && (
+      <nav class="more" aria-labelledby="more-heading">
+        <h2 id="more-heading">Keep reading</h2>
+        <ul role="list">
+          {relatedPosts.map(({ data }) => (
+            <li>
+              <a href={`/blog/${data.slug}/`}>
+                <span data-post-title>{data.title}</span>
+                <ArrowUpRight size={20} />
+              </a>
+            </li>
+          ))}
+        </ul>
       </nav>
     )}
   </article>
@@ -249,6 +241,7 @@ const olderPost = posts[currentIndex + 1];
     align-items: center;
     gap: 0.42em;
     width: fit-content;
+    padding-block: 5px;
   }
   h1 {
     max-width: 19ch;
@@ -382,30 +375,34 @@ const olderPost = posts[currentIndex + 1];
 
   .more {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 30px;
-    padding: clamp(32px, 4vw, 56px) 0;
+    grid-template-columns: 34% minmax(0, 1fr);
+    padding: clamp(36px, 4vw, 60px) 0;
     border-top: 1px solid var(--line);
   }
-  .more a {
-    max-width: 30ch;
-    font: 700 clamp(19px, 1.7vw, 26px)/1.2 var(--font-display);
-    letter-spacing: -0.025em;
-    text-wrap: balance;
+  .more h2 {
+    font-size: clamp(27px, 2.5vw, 36px);
   }
-  .more small {
+  .more ul {
+    max-width: 760px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .more li + li {
+    margin-top: 1em;
+    padding-top: 1em;
+    border-top: 1px solid var(--line-soft);
+  }
+  .more a {
     display: flex;
     align-items: center;
-    gap: 0.42em;
-    margin-bottom: 10px;
+    justify-content: space-between;
+    gap: 20px;
+    font: 700 clamp(19px, 1.6vw, 25px)/1.22 var(--font-display);
+    letter-spacing: -0.025em;
   }
-  .more .older {
-    grid-column: 2;
-    justify-self: end;
-    text-align: right;
-  }
-  .more .older small {
-    justify-content: flex-end;
+  .more a :global(svg) {
+    flex-shrink: 0;
   }
 
   @media (max-width: 1000px) {
@@ -413,6 +410,10 @@ const olderPost = posts[currentIndex + 1];
       grid-template-columns: minmax(0, 1fr);
       gap: 34px;
       padding-bottom: 54px;
+    }
+    .more {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 26px;
     }
     nav.toc {
       display: none;
@@ -432,12 +433,6 @@ const olderPost = posts[currentIndex + 1];
     }
   }
   @media (max-width: 580px) {
-    .more {
-      grid-template-columns: 1fr;
-    }
-    .more .older {
-      grid-column: 1;
-    }
     .prose :global(pre) {
       padding-inline: 16px;
     }

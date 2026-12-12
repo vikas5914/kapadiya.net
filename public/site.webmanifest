@@ -1,7 +1,7 @@
 {
   "name": "Vikas Kapadiya",
   "short_name": "Kapadiya",
-  "description": "AI engineer at Shopos AI. Agents, LLM tooling, TypeScript, and open source.",
+  "description": "AI engineer building Sloosh, an AI image and video studio. Side projects and field notes on AI agents, TypeScript and macOS.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fdfcf5",

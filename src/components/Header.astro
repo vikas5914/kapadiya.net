@@ -43,6 +43,9 @@ const isBlog = pathname.startsWith("/blog/");
   nav {
     gap: clamp(20px, 3vw, 46px);
   }
+  nav a {
+    min-height: 44px;
+  }
   .home {
     font: 800 23px var(--font-display);
     letter-spacing: -0.035em;
@@ -59,7 +62,7 @@ const isBlog = pathname.startsWith("/blog/");
   }
   @media (max-width: 580px) {
     header {
-      padding-block: 18px;
+      padding-block: 12px;
     }
     .home {
       font-size: 17px;

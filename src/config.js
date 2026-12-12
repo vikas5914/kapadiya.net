@@ -1,9 +1,9 @@
 const metaData = {
   baseUrl: "https://kapadiya.net",
-  title: "Vikas Kapadiya — AI Engineer Who Ships",
+  title: "Vikas Kapadiya: AI engineer building Sloosh",
   name: "Vikas Kapadiya",
   description:
-    "AI engineer at Shopos AI shipping agents, LLM tooling, TypeScript, and open source.",
+    "AI engineer building Sloosh, an AI image and video studio. Side projects and field notes on AI agents, TypeScript and macOS.",
 };
 
 const socialLinks = {
@@ -68,8 +68,7 @@ const projects = [
     name: "sumie",
     title: "Sumie",
     story: "I wanted to run PHP on an iPhone.",
-    description:
-      "Manga reader for iOS. Built with NativePHP Mobile because I wanted PHP on a phone.",
+    description: "Manga reader for iOS, built with NativePHP Mobile.",
     stars: "2",
     url: "https://github.com/vikas5914/sumie",
     tags: ["PHP", "NativePHP", "iOS"],
