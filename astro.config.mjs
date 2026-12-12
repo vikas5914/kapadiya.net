@@ -21,7 +21,15 @@ export default defineConfig({
       experimentalReactChildren: true,
     }),
     mdx(),
-    sitemap(),
+    sitemap({
+      serialize(item) {
+        // The sitemap is written after the pages, so the posts API file is already there.
+        /** @type {{ posts: { url: string, published: string, updated?: string }[] }} */
+        const { posts } = JSON.parse(fs.readFileSync("dist/api/posts.json", "utf8"));
+        const post = posts.find(({ url }) => url === item.url);
+        return post ? { ...item, lastmod: post.updated ?? post.published } : item;
+      },
+    }),
     astroTakumi({
       options: {
         fonts: [

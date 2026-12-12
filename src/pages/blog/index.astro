@@ -8,8 +8,8 @@ const posts = (await getPosts()).map(serializePost);
 ---
 
 <Base
-  title="Field Notes"
-  description="Field notes on TypeScript, agents, open source, and whatever I just finished debugging."
+  title="Blog: AI agents, TypeScript and macOS"
+  description="Field notes on AI agents, Claude Code, Codex, TypeScript, macOS and Windows: agent setups, open-source lessons, and fixes I would rather not rediscover."
 >
   <section>
     <div class="intro">
@@ -20,6 +20,9 @@ const posts = (await getPosts()).map(serializePost);
       </p>
       <a href="/blog/index.md">
         Read as Markdown <ArrowUpRight size={18} />
+      </a>
+      <a href="/rss.xml">
+        RSS feed <ArrowUpRight size={18} />
       </a>
     </div>
     <ol role="list">
@@ -65,6 +68,9 @@ const posts = (await getPosts()).map(serializePost);
     align-items: center;
     gap: 0.42em;
     width: fit-content;
+  }
+  .intro a {
+    padding-block: 5px;
   }
   ol {
     margin: 0;

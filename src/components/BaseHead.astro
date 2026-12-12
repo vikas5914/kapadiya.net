@@ -30,7 +30,8 @@ import { getImagePath } from "astro-takumi";
 
 const openGraphImageUrl = image ?? getImagePath({ url, site });
 
-if (title && title !== metaData.title) {
+// Article titles need all of the ~60 characters that Google shows.
+if (title && title !== metaData.title && pageType !== "article") {
   title = `${title} | ${metaData.name}`;
 }
 ---

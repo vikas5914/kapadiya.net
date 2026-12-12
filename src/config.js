@@ -68,8 +68,7 @@ const projects = [
     name: "sumie",
     title: "Sumie",
     story: "I wanted to run PHP on an iPhone.",
-    description:
-      "Manga reader for iOS. Built with NativePHP Mobile because I wanted PHP on a phone.",
+    description: "Manga reader for iOS, built with NativePHP Mobile.",
     stars: "2",
     url: "https://github.com/vikas5914/sumie",
     tags: ["PHP", "NativePHP", "iOS"],
