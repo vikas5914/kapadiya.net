@@ -15,7 +15,7 @@ const writingCurrent = pathname === "/blog/" ? "page" : isBlog ? "true" : undefi
   </a>
   <nav aria-label="Main">
     <a href={isHome ? "#projects" : "/#projects"}>Projects</a>
-    <a href={isHome ? "#writing" : "/blog/"} aria-current={isHome ? undefined : writingCurrent}>
+    <a href={isHome ? "#blog" : "/blog/"} aria-current={isHome ? undefined : writingCurrent}>
       Writing
     </a>
     <a class="email" href={socialLinks.email}>Email</a>

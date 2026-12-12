@@ -35,7 +35,7 @@ export default defineConfig({
           {
             name: "Anybody",
             data: fs.readFileSync(
-              "node_modules/@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2",
+              "node_modules/@fontsource-variable/anybody/files/anybody-latin-wght-normal.woff2",
             ),
           },
           {

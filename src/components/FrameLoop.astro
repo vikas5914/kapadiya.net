@@ -10,7 +10,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
     aria-label="A three-dimensional loop of thin silver frames. Use the frame slider to turn the loop."
   ></canvas>
   <figcaption>
-    <label for="frame">Frame <output for="frame" id="number">18</output> / 60</label>
+    <label for="frame">Frame <output for="frame" id="number" aria-live="off">18</output> / 60</label>
     <button type="button" aria-label="Previous frame">
       <ChevronLeft size={20} strokeWidth={1.75} />
     </button>
@@ -84,8 +84,6 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
     const draw = () => {
       fitCanvas();
       const frame = slider.valueAsNumber;
-      // The slider already announces its value, so only the buttons need the live output.
-      number.ariaLive = document.activeElement === slider ? "off" : "polite";
       number.textContent = String(frame).padStart(2, "0");
       slider.setAttribute("aria-valuetext", `Frame ${frame} of 60`);
       const angle = (tau * (frame - 18)) / 60 + 0.39;
@@ -119,12 +117,17 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
     const step = (by: number) => {
       slider.value = String(((slider.valueAsNumber + by + 59) % 60) + 1);
+      number.ariaLive = "polite";
       schedule();
     };
 
     previous?.addEventListener("click", () => step(-1));
     next?.addEventListener("click", () => step(1));
-    slider.addEventListener("input", schedule);
+    slider.addEventListener("input", () => {
+      // The slider announces its own value.
+      number.ariaLive = "off";
+      schedule();
+    });
     addEventListener("resize", schedule);
     draw();
     root?.classList.add("ready");
@@ -156,7 +159,6 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
     min-width: var(--target);
     min-height: var(--target);
     border-radius: var(--radius);
-    transition: background var(--ease);
   }
   .frame-loop figcaption button:hover {
     background: var(--text);
@@ -164,6 +166,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
   }
   .frame-loop input {
     --knob: var(--text);
+    --track: var(--text-muted);
     flex: 1;
     width: 100%;
     min-height: var(--target);
@@ -175,13 +178,21 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
   .frame-loop input:active {
     --knob: var(--accent);
   }
+  @media (forced-colors: active) {
+    .frame-loop input,
+    .frame-loop input:hover,
+    .frame-loop input:active {
+      --knob: CanvasText;
+      --track: CanvasText;
+    }
+  }
   .frame-loop input::-webkit-slider-runnable-track {
     height: 2px;
-    background: var(--text-muted);
+    background: var(--track);
   }
   .frame-loop input::-moz-range-track {
     height: 2px;
-    background: var(--text-muted);
+    background: var(--track);
   }
   .frame-loop input::-webkit-slider-thumb {
     margin-top: -11px;

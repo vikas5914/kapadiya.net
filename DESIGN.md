@@ -135,7 +135,7 @@ All ratios use relative sRGB luminance, rounded to two decimals.
 - **Bg** #101215 is the background of every page. **Surface** #1b1e23 is the band behind writing lists, code and tips.
 - **Text** #f3f5fa on bg is 17.20:1. On surface it is 15.32:1.
 - **Text muted** #adb5c3 on bg is 9.09:1. On surface it is 8.10:1. Use it for dates, excerpts and metadata.
-- **Accent** #c6bbfa (lavender) on bg is 10.62:1. On surface it is 9.46:1. Bg text on accent is 10.62:1. Use accent only for the GitHub action button, the homepage button on the 404 page, and the Sloosh viewfinder (its brackets and arrow).
+- **Accent** #c6bbfa (lavender) on bg is 10.62:1. On surface it is 9.46:1. Bg text on accent is 10.62:1. Use accent only for the GitHub action button, the homepage button on the 404 page, the Sloosh viewfinder (its brackets and arrow), the skip link, and the frame slider while the visitor uses it.
 - **Line** #7d8698 on bg is 5.12:1. On surface it is 4.56:1. Use it only in tables and form controls, never as a section rule.
 - Links in prose use the normal text color with an underline.
 - The syntax colors all pass 4.5:1 on surface: text 15.32, comment #9aa3b2 6.57, string #9fd8c9 10.46, keyword #a5c8ff 9.79, function #8fe3e0 11.33, type #b3cdff 10.42, parameter #d9b8ec 9.56, property #a8dcb5 10.80, constant #c6bbfa 9.46. The tweet badge blue #63b3f7 on surface is 7.42:1.

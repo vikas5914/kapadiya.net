@@ -443,7 +443,7 @@ const link = tweet ? trailingLink(tweet) : undefined;
   }
 
   .tweet-missing__link:hover {
-    color: var(--text);
+    text-decoration: underline;
   }
 
   .tweet-card__header {
@@ -536,7 +536,6 @@ const link = tweet ? trailingLink(tweet) : undefined;
 
   .tweet-card__media {
     margin-top: 0.75rem;
-    border: 1px solid var(--line);
     border-radius: var(--radius);
     overflow: hidden;
   }
@@ -577,15 +576,14 @@ const link = tweet ? trailingLink(tweet) : undefined;
     display: block;
     margin-top: 0.75rem;
     padding: 0.75rem;
-    border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--bg);
     text-decoration: none;
     color: inherit;
   }
 
-  .tweet-card__quote:hover {
-    border-color: var(--text);
+  .tweet-card__quote:hover strong {
+    text-decoration: underline;
   }
 
   .tweet-card__quote-author {
@@ -623,7 +621,6 @@ const link = tweet ? trailingLink(tweet) : undefined;
     width: 100%;
     height: auto;
     margin: 0.65rem 0 0;
-    border: 1px solid var(--line);
   }
 
   .tweet-card__footer {

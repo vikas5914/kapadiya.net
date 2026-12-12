@@ -70,7 +70,8 @@ main {
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   font: var(--display-weight) var(--title) / 1.16 var(--display);
   letter-spacing: -0.025em;
   text-wrap: balance;

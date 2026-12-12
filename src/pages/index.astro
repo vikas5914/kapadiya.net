@@ -44,10 +44,10 @@ const posts = (await getPosts()).slice(0, 7).map(serializePost);
       },
     ])}
   />
-  <section class="studio wrap">
+  <section class="studio wrap" id="about">
     <div>
       <h1>
-        I’m building<br />
+        I’m building{" "}<br />
         <a class="sloosh" href="https://sloosh.ai/" target="_blank" rel="noopener">
           Sloosh<ArrowUpRight
             className="linkout"
@@ -88,8 +88,8 @@ const posts = (await getPosts()).slice(0, 7).map(serializePost);
       }
     </ul>
   </section>
-  <section class="section band writing" id="writing" aria-labelledby="writing-title">
-    <h2 id="writing-title">Writing</h2>
+  <section class="section band writing" id="blog" aria-labelledby="blog-title">
+    <h2 id="blog-title">Writing</h2>
     <ul role="list">
       {
         posts.map((post) => (
@@ -147,6 +147,12 @@ const posts = (await getPosts()).slice(0, 7).map(serializePost);
     width: 0.23em;
     background: var(--accent);
     clip-path: polygon(0 0, 100% 0, 100% 4%, 20% 4%, 20% 96%, 100% 96%, 100% 100%, 0 100%);
+  }
+  @media (forced-colors: active) {
+    .sloosh::before,
+    .sloosh::after {
+      background: CanvasText;
+    }
   }
   .sloosh::before {
     left: -0.15em;
