@@ -1,63 +1,99 @@
 ---
 import Base from "../../layouts/Base.astro";
+
+const endpoints = ["/api/profile.json", "/api/posts.json", "/api/status", "/openapi.json"];
 ---
 
 <Base
   title="Public API"
   description="Documentation for the kapadiya.net public content API and WebMCP tools."
 >
-  <section class="py-18 border-t border-border-medium">
-    <div class="mx-auto max-w-[900px] px-6 sm:px-12">
-      <div class="mb-12 border-b border-border-soft pb-6">
-        <div class="mb-3 text-xs font-medium tracking-widest uppercase text-ind-accent">
-          Agent access
-        </div>
-        <h1 class="text-4xl font-bold tracking-tight uppercase text-text-primary">
-          Public content API
-        </h1>
-        <p class="mt-4 max-w-[680px] text-sm leading-relaxed text-text-muted">
-          Read-only profile, project, and writing metadata. No account, API key,
-          or OAuth token is required.
-        </p>
-      </div>
-
-      <div class="blog-prose space-y-10 text-text-secondary">
-        <section>
-          <h2 class="mb-4 text-2xl font-semibold text-text-primary">Endpoints</h2>
-          <ul class="space-y-3 font-mono text-sm">
-            <li><a href="/api/profile.json">GET /api/profile.json</a></li>
-            <li><a href="/api/posts.json">GET /api/posts.json</a></li>
-            <li><a href="/api/status">GET /api/status</a></li>
-            <li><a href="/openapi.json">GET /openapi.json</a></li>
-          </ul>
-        </section>
-
-        <section>
-          <h2 class="mb-4 text-2xl font-semibold text-text-primary">WebMCP</h2>
-          <p>
-            Pages register read-only browser tools for the public profile, blog
-            links, and visible-content search through WebMCP. This static site
-            does not advertise a remote MCP server.
-          </p>
-        </section>
-
-        <section>
-          <h2 class="mb-4 text-2xl font-semibold text-text-primary">
-            Authentication and usage
-          </h2>
-          <p>
-            All operations are public and read-only. Agents use the anonymous
-            registration profile and receive no credential. See
-            <a href="/auth.md">auth.md</a> and the
-            <a href="/.well-known/oauth-authorization-server">authorization-server metadata</a>
-            for machine-readable guidance.
-          </p>
-          <p class="mt-3">
-            Content may be used for search and as agent input, but not for model
-            training. The same preference is published in <a href="/robots.txt">robots.txt</a>.
-          </p>
-        </section>
-      </div>
+  <header>
+    <h1>Public content API<i>.</i></h1>
+    <p>
+      Read-only profile, project, and writing metadata. No account, API key, or OAuth token is
+      required.
+    </p>
+  </header>
+  <section>
+    <h2>Endpoints</h2>
+    <ul class="prose" role="list">
+      {endpoints.map((path) => (
+        <li>
+          <code>GET</code> <a href={path}>{path}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section>
+    <h2>WebMCP</h2>
+    <div class="prose">
+      <p>
+        Pages register read-only browser tools for the public profile, blog links, and
+        visible-content search through WebMCP. This static site does not advertise a remote MCP
+        server.
+      </p>
+    </div>
+  </section>
+  <section>
+    <h2>Authentication and usage</h2>
+    <div class="prose">
+      <p>
+        All operations are public and read-only. Agents use the anonymous registration profile and
+        receive no credential. See <a href="/auth.md">auth.md</a> and the
+        <a href="/.well-known/oauth-authorization-server">authorization-server metadata</a> for
+        machine-readable guidance.
+      </p>
+      <p>
+        Content may be used for search and as agent input, but not for model training. The same
+        preference is published in <a href="/robots.txt">robots.txt</a>.
+      </p>
     </div>
   </section>
 </Base>
+
+<style>
+  header {
+    padding: clamp(28px, 4vw, 64px) 0 clamp(44px, 5vw, 80px);
+  }
+  h1 {
+    font-size: clamp(42px, 5vw, 76px);
+    text-wrap: balance;
+  }
+  header p {
+    max-width: 52ch;
+    margin-top: 1.2em;
+    font-size: clamp(17px, 1.55vw, 23px);
+  }
+  section {
+    display: grid;
+    grid-template-columns: 34% 1fr;
+    padding: clamp(40px, 5vw, 72px) 0;
+    border-top: 1px solid var(--line);
+  }
+  h2 {
+    padding-right: 1em;
+    font-size: clamp(27px, 2.5vw, 38px);
+    text-wrap: balance;
+  }
+  .prose {
+    max-width: 68ch;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li + li {
+    margin-top: 0.7em;
+  }
+  .prose > :last-child {
+    margin-bottom: 0;
+  }
+  @media (max-width: 840px) {
+    section {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+  }
+</style>

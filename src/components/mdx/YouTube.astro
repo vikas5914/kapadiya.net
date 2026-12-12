@@ -8,6 +8,17 @@ interface Props {
 const { id } = Astro.props;
 ---
 
-<div class="relative w-full h-0 pb-[56.25%] my-6">
-  <YT id={id} class="absolute top-0 left-0 w-full h-full" />
+<div>
+  <YT id={id} />
 </div>
+
+<style>
+  div {
+    margin: 1.7em 0;
+    overflow: hidden;
+    border-radius: 9px;
+  }
+  div :global(lite-youtube) {
+    max-width: none;
+  }
+</style>

@@ -1,4 +1,15 @@
 ---
+import BaseHead from "../components/BaseHead.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import WebMcp from "../components/WebMcp.astro";
+
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/hanken-grotesk";
+import "@fontsource-variable/hanken-grotesk/wght-italic.css";
+import "@fontsource-variable/geist-mono";
+import "@styles/global.css";
+
 interface Props {
   title?: string;
   description?: string;
@@ -11,192 +22,30 @@ interface Props {
   author?: string;
 }
 
-import BaseHead from "../components/BaseHead.astro";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
-
-import "@styles/global.css";
-
-const {
-  title,
-  description,
-  image,
-  pageType,
-  publishedTime,
-  modifiedTime,
-  section,
-  tags,
-  author,
-} = Astro.props;
+const { author, ...head } = Astro.props;
 ---
 
-<html lang="en" class="[color-scheme:dark]">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#141414" />
-
+    <meta name="theme-color" content="#fdfcf5" />
     <meta
       name="googlebot"
       content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1"
     />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <BaseHead
-      title={title}
-      description={description}
-      image={image}
-      pageType={pageType}
-      publishedTime={publishedTime}
-      modifiedTime={modifiedTime}
-      section={section}
-      tags={tags}
-    />
+    <BaseHead {...head} />
     {author && <meta name="author" content={author} />}
     <slot name="head" />
   </head>
-  <body class="antialiased min-h-screen flex flex-col">
-    <a
-      href="#main-content"
-      class="skip-link sr-only bg-ind-accent font-mono text-xs font-semibold tracking-[0.1em] text-text-on-accent uppercase focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:px-4 focus:py-3"
-    >
-      Skip to content
-    </a>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <Header />
-    <main id="main-content" class="flex-1 pt-16">
+    <main id="main-content">
       <slot />
     </main>
     <Footer />
-    <script is:inline>
-      (() => {
-        const modelContext = document.modelContext || navigator.modelContext;
-        if (!modelContext) return;
-
-        const result = (value) => ({
-          content: [{ type: "text", text: JSON.stringify(value, null, 2) }],
-          structuredContent: value,
-        });
-
-        const tools = [
-          {
-            name: "get_site_profile",
-            description:
-              "Read the public Vikas Kapadiya profile represented on this page.",
-            inputSchema: {
-              type: "object",
-              properties: {},
-              additionalProperties: false,
-            },
-            annotations: { readOnlyHint: true, openWorldHint: false },
-            execute: async () => {
-              const person = [...document.querySelectorAll('script[type="application/ld+json"]')]
-                .flatMap((script) => {
-                  try {
-                    const data = JSON.parse(script.textContent || "null");
-                    return Array.isArray(data) ? data : [data];
-                  } catch {
-                    return [];
-                  }
-                })
-                .find((entry) => entry && entry["@type"] === "Person");
-              return result(
-                person || {
-                  name: "Vikas Kapadiya",
-                  url: "https://kapadiya.net",
-                  jobTitle: "AI Engineer",
-                }
-              );
-            },
-          },
-          {
-            name: "list_blog_posts",
-            description:
-              "List blog posts linked from the current page with titles and canonical URLs.",
-            inputSchema: {
-              type: "object",
-              properties: {},
-              additionalProperties: false,
-            },
-            annotations: { readOnlyHint: true, openWorldHint: false },
-            execute: async () => {
-              const posts = new Map();
-              for (const link of document.querySelectorAll('a[href^="/blog/"]')) {
-                const path = new URL(link.href, location.href).pathname;
-                if (path === "/blog/") continue;
-                const title = link.querySelector("[data-post-title]")?.textContent?.trim()
-                  || link.textContent?.trim();
-                if (title) posts.set(path, { title, url: new URL(path, location.origin).href });
-              }
-              return result({ posts: [...posts.values()] });
-            },
-          },
-          {
-            name: "search_visible_content",
-            description:
-              "Search text visible on the current page and return short matching excerpts.",
-            inputSchema: {
-              type: "object",
-              properties: {
-                query: {
-                  type: "string",
-                  minLength: 1,
-                  description: "Case-insensitive text to find on the current page.",
-                },
-              },
-              required: ["query"],
-              additionalProperties: false,
-            },
-            annotations: { readOnlyHint: true, openWorldHint: false },
-            execute: async ({ query }) => {
-              const needle = String(query || "").trim().toLowerCase();
-              if (!needle) return result({ query, matches: [] });
-              const matches = [...document.querySelectorAll("main section")]
-                .map((section) => ({
-                  section: section.id || section.querySelector("h1, h2")?.textContent?.trim() || "page",
-                  text: section.textContent?.replace(/\s+/g, " ").trim() || "",
-                }))
-                .filter((entry) => entry.text.toLowerCase().includes(needle))
-                .slice(0, 5)
-                .map((entry) => {
-                  const index = entry.text.toLowerCase().indexOf(needle);
-                  return {
-                    section: entry.section,
-                    excerpt: entry.text.slice(Math.max(0, index - 100), index + needle.length + 180),
-                  };
-                });
-              return result({ query, matches });
-            },
-          },
-        ];
-
-        if (typeof modelContext.registerTool === "function") {
-          const controller = new AbortController();
-          for (const tool of tools) {
-            Promise.resolve(modelContext.registerTool(tool, { signal: controller.signal })).catch(
-              () => undefined
-            );
-          }
-          addEventListener("pagehide", () => controller.abort(), { once: true });
-        } else if (typeof modelContext.provideContext === "function") {
-          modelContext.provideContext({ tools });
-        }
-      })();
-    </script>
-    <script is:inline>
-      // Fallback for browsers that don't support scroll-driven CSS animations (e.g. Firefox)
-      if (!CSS.supports('animation-timeline', 'scroll()')) {
-        const progress = document.querySelector('#scroll-progress');
-        if (progress) {
-          const updateProgress = () => {
-            const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-            const scrolled = window.scrollY;
-            const progressPercentage = scrollable > 0 ? scrolled / scrollable : 0;
-            progress.style.transform = `scaleX(${progressPercentage})`;
-          };
-          window.addEventListener('scroll', updateProgress, { passive: true });
-          window.addEventListener('resize', updateProgress, { passive: true });
-          updateProgress();
-        }
-      }
-    </script>
+    <WebMcp />
   </body>
 </html>

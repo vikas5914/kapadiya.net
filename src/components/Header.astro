@@ -1,241 +1,80 @@
 ---
+import { Image } from "astro:assets";
+import { ArrowUpRight } from "lucide-react";
+import avatar from "@images/seal-avatar.jpg";
 import { socialLinks } from "../config";
 
-const navItems = [
-  { name: "Work", id: "projects", href: "/#projects" },
-  { name: "About", id: "about", href: "/#about" },
-  { name: "Notes", id: "writing", href: "/#writing" },
-  { name: "Blog", id: "blog", href: "/blog/" },
-];
-
-const focusVisible =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ind-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-main";
-const navLink =
-  "nav-link whitespace-nowrap no-underline text-xs font-mono font-medium tracking-[0.12em] uppercase text-text-secondary transition-colors duration-200 hover:text-text-primary";
+const { pathname } = Astro.url;
+const isHome = pathname === "/";
+const isBlog = pathname.startsWith("/blog/");
 ---
 
-<header class="fixed inset-x-0 top-0 z-40 border-b border-border-medium bg-bg-main/95 backdrop-blur-sm" data-header>
-  <div class="mx-auto flex h-16 max-w-[1440px] items-stretch px-6 sm:px-12">
+<header id="top">
+  <a class="home" href={isHome ? "#top" : "/"}>
+    <Image src={avatar} alt="" width={45} height={45} densities={[1, 2]} loading="eager" />
+    kapadiya.net
+  </a>
+  <nav aria-label="Main">
+    <a href={isHome ? "#projects" : "/#projects"}>Projects</a>
     <a
-      href="/"
-      class:list={[
-        "flex items-center gap-3 border-x border-border-medium px-4 no-underline sm:px-5",
-        focusVisible,
-      ]}
-      aria-label="Vikas Kapadiya, home"
+      href={isHome ? "#blog" : "/blog/"}
+      aria-current={pathname === "/blog/" ? "page" : isBlog ? "true" : undefined}
     >
-      <span class="flex size-7 items-center justify-center bg-ind-accent font-mono text-xs font-bold text-text-on-accent">
-        VK
-      </span>
-      <span class="hidden text-sm font-semibold tracking-tight text-text-primary sm:inline">
-        Vikas Kapadiya
-      </span>
+      Blog
     </a>
-
-    <div class="ledger-nav-rail ml-auto flex items-stretch">
-      <nav
-        class="hidden min-w-0 flex-1 items-center justify-between border-l border-border-medium px-5 lg:flex"
-        aria-label="Primary navigation"
-        data-desktop-nav
-      >
-        {navItems.map((item) => (
-          <a
-            href={item.href}
-            data-section={item.id}
-            class:list={[navLink, focusVisible]}
-          >
-            {item.name}
-          </a>
-        ))}
-      </nav>
-      <a
-        href={socialLinks.github}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-desktop-github
-        class:list={[
-          "hidden shrink-0 items-center border-x border-border-medium px-4 text-xs font-mono font-semibold tracking-[0.12em] text-text-on-accent uppercase no-underline transition-colors duration-[240ms] lg:flex lg:bg-ind-accent lg:hover:bg-ind-accent-hover",
-          focusVisible,
-        ]}
-      >
-        GitHub <span aria-hidden="true" class="ml-2">↗</span>
-      </a>
-
-      <button
-        type="button"
-        class:list={[
-          "flex w-14 items-center justify-center border-x border-border-medium bg-transparent text-text-primary lg:hidden",
-          focusVisible,
-        ]}
-        aria-label="Open menu"
-        aria-expanded="false"
-        aria-controls="mobile-navigation"
-        data-menu-toggle
-      >
-        <svg data-menu-open aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-          <path d="M4 7h16M4 17h16"></path>
-        </svg>
-        <svg data-menu-close aria-hidden="true" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-          <path d="M18 6 6 18M6 6l12 12"></path>
-        </svg>
-      </button>
-      <span class="rem-size-probe" aria-hidden="true" data-rem-size-probe></span>
-    </div>
-  </div>
-
-  <nav
-    id="mobile-navigation"
-    class="border-t border-border-medium bg-bg-main lg:hidden"
-    aria-label="Mobile navigation"
-    data-mobile-nav
-    hidden
-  >
-    <div class="grid grid-cols-2 px-6 py-6 sm:px-12">
-      {navItems.map((item) => (
-        <a
-          href={item.href}
-          data-section={item.id}
-          class:list={[
-            "nav-link border-b border-border-soft py-4 text-xs font-mono font-medium tracking-[0.12em] text-text-secondary uppercase no-underline transition-colors duration-200 hover:text-text-primary",
-            focusVisible,
-          ]}
-        >
-          {item.name}
-        </a>
-      ))}
-      <a
-        href={socialLinks.github}
-        target="_blank"
-        rel="noopener noreferrer"
-        class:list={[
-          "col-span-2 mt-6 flex items-center justify-between bg-ind-accent px-5 py-4 text-xs font-mono font-semibold tracking-[0.12em] text-text-on-accent uppercase no-underline transition-colors duration-[240ms] hover:bg-ind-accent-hover",
-          focusVisible,
-        ]}
-      >
-        Browse GitHub <span aria-hidden="true">↗</span>
-      </a>
-    </div>
+    <a href={socialLinks.email}>
+      Email <ArrowUpRight size={16} />
+    </a>
   </nav>
-
-  <div
-    id="scroll-progress"
-    class="absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 bg-ind-accent"
-  ></div>
 </header>
 
-<script>
-  const header = document.querySelector<HTMLElement>("[data-header]");
-  const toggle = header?.querySelector<HTMLButtonElement>("[data-menu-toggle]");
-  const mobileNav = header?.querySelector<HTMLElement>("[data-mobile-nav]");
-  const desktopNav = header?.querySelector<HTMLElement>("[data-desktop-nav]");
-  const remSizeProbe = header?.querySelector<HTMLElement>("[data-rem-size-probe]");
-  const openIcon = header?.querySelector<SVGElement>("[data-menu-open]");
-  const closeIcon = header?.querySelector<SVGElement>("[data-menu-close]");
-
-  const setMenuOpen = (isOpen: boolean) => {
-    if (!toggle || !mobileNav || !openIcon || !closeIcon) return;
-    toggle.setAttribute("aria-expanded", String(isOpen));
-    toggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
-    mobileNav.hidden = !isOpen;
-    openIcon.classList.toggle("hidden", isOpen);
-    closeIcon.classList.toggle("hidden", !isOpen);
-  };
-
-  toggle?.addEventListener("click", () => {
-    setMenuOpen(toggle.getAttribute("aria-expanded") !== "true");
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && toggle?.getAttribute("aria-expanded") === "true") {
-      setMenuOpen(false);
-      toggle.focus();
-    }
-  });
-
-  header?.querySelectorAll<HTMLAnchorElement>("[data-mobile-nav] a").forEach((link) => {
-    link.addEventListener("click", () => setMenuOpen(false));
-  });
-
-  let navFitFrame = 0;
-  const updateNavigationFit = () => {
-    if (!header || !desktopNav) return;
-
-    window.cancelAnimationFrame(navFitFrame);
-    navFitFrame = window.requestAnimationFrame(() => {
-      if (window.innerWidth < 1024) {
-        header.removeAttribute("data-compact-nav");
-        return;
-      }
-
-      // Measure the full desktop labels before deciding whether to progressively
-      // disclose them behind the menu. This also catches text-only zoom.
-      header.removeAttribute("data-compact-nav");
-      const links = desktopNav.querySelectorAll<HTMLAnchorElement>("a");
-      const hasClippedLabel = Array.from(links).some(
-        (link) => link.scrollWidth > link.clientWidth + 1,
-      );
-      const shouldCompact =
-        hasClippedLabel || desktopNav.scrollWidth > desktopNav.clientWidth + 1;
-
-      header.toggleAttribute("data-compact-nav", shouldCompact);
-      if (!shouldCompact && toggle?.getAttribute("aria-expanded") === "true") {
-        setMenuOpen(false);
-      }
-    });
-  };
-
-  window.addEventListener("resize", updateNavigationFit, { passive: true });
-  if (remSizeProbe) {
-    new ResizeObserver(updateNavigationFit).observe(remSizeProbe);
-  }
-  document.fonts?.ready.then(updateNavigationFit);
-  updateNavigationFit();
-
-  const sectionLinks = header?.querySelectorAll<HTMLAnchorElement>("[data-section]");
-  const sections = ["writing", "about", "projects"];
-  const updateActiveSection = () => {
-    const activeId = window.location.pathname.startsWith("/blog/")
-      ? "blog"
-      : sections.find((id) => {
-          const section = document.getElementById(id);
-          return section && section.getBoundingClientRect().top <= 140;
-        });
-
-    sectionLinks?.forEach((link) => {
-      const isActive = Boolean(activeId) && link.dataset.section === activeId;
-      link.classList.toggle("text-ind-accent", isActive);
-      link.classList.toggle("text-text-secondary", !isActive);
-      if (isActive) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    });
-  };
-
-  window.addEventListener("scroll", updateActiveSection, { passive: true });
-  updateActiveSection();
-</script>
-
 <style>
-  .rem-size-probe {
-    position: absolute;
-    width: 1rem;
-    height: 1px;
-    visibility: hidden;
-    pointer-events: none;
+  header,
+  nav,
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.42em;
   }
-
-  @media (min-width: 1024px) {
-    [data-header][data-compact-nav] [data-desktop-nav],
-    [data-header][data-compact-nav] [data-desktop-github] {
+  header {
+    justify-content: space-between;
+    padding: clamp(18px, 3.6vh, 40px) 0;
+  }
+  nav {
+    gap: clamp(20px, 3vw, 46px);
+  }
+  .home {
+    font: 800 23px var(--font-display);
+    letter-spacing: -0.035em;
+  }
+  .home img {
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  [aria-current] {
+    text-decoration: underline;
+    text-decoration-color: var(--orange);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.35em;
+  }
+  @media (max-width: 580px) {
+    header {
+      padding-block: 18px;
+    }
+    .home {
+      font-size: 17px;
+      gap: 6px;
+    }
+    .home img {
+      width: 32px;
+      height: 32px;
+    }
+    nav {
+      font-size: 15px;
+      gap: 16px;
+    }
+    nav a:last-child {
       display: none;
-    }
-
-    [data-header][data-compact-nav] [data-menu-toggle] {
-      display: flex;
-      margin-left: auto;
-    }
-
-    [data-header][data-compact-nav] [data-mobile-nav]:not([hidden]) {
-      display: block;
     }
   }
 </style>

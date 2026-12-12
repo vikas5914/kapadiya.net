@@ -7,6 +7,8 @@
  * render a site-styled card with zero client JS.
  */
 
+import { formatDate } from "@lib/formatDate";
+
 interface TweetUser {
   name: string;
   screen_name: string;
@@ -36,6 +38,10 @@ interface TweetData {
   mediaDetails?: TweetMedia[];
   quoted_tweet?: TweetData;
   note_tweet?: boolean;
+  entities?: {
+    urls?: { url: string; display_url: string; expanded_url: string }[];
+  };
+  article?: { title: string };
 }
 
 interface Props {
@@ -113,9 +119,17 @@ function tweetUrl(t: TweetData) {
   return `https://x.com/${t.user.screen_name}/status/${t.id_str}`;
 }
 
-function cleanText(text: string) {
-  // Drop trailing t.co media URLs — images render separately.
-  return text.replace(/\s*https:\/\/t\.co\/\w+\s*$/g, "").trim();
+function cleanText(t: TweetData) {
+  // Drop a trailing t.co URL: media, quotes and links render separately.
+  const text = t.text.replace(/\s*https:\/\/t\.co\/\w+\s*$/g, "").trim();
+  // X cuts the text of long posts.
+  return t.note_tweet ? `${text}…` : text;
+}
+
+function trailingLink(t: TweetData) {
+  if (t.quoted_tweet) return undefined;
+  const link = t.entities?.urls?.find(({ url }) => t.text.trim().endsWith(url));
+  return link && { href: link.expanded_url, label: t.article?.title ?? link.display_url };
 }
 
 function formatCount(n: number | undefined) {
@@ -125,18 +139,12 @@ function formatCount(n: number | undefined) {
   return String(n);
 }
 
-function formatDate(value: string) {
+function parseDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
 
-  return {
-    iso: date.toISOString(),
-    label: new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    }).format(date),
-  };
+  const iso = date.toISOString();
+  return { iso, label: formatDate(iso) };
 }
 
 const photos = (t: TweetData) =>
@@ -154,7 +162,8 @@ function mediaDimension(value: number | undefined) {
     : undefined;
 }
 
-const postedAt = tweet ? formatDate(tweet.created_at) : null;
+const postedAt = tweet ? parseDate(tweet.created_at) : null;
+const link = tweet ? trailingLink(tweet) : undefined;
 ---
 
 {
@@ -236,8 +245,14 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
           </a>
         </header>
 
-        {cleanText(tweet.text) && (
-          <p class="tweet-card__body" dir="auto">{cleanText(tweet.text)}</p>
+        {cleanText(tweet) && (
+          <p class="tweet-card__body" dir="auto">{cleanText(tweet)}</p>
+        )}
+
+        {link && (
+          <a class="tweet-card__link" href={link.href} target="_blank" rel="noopener noreferrer">
+            {link.label}
+          </a>
         )}
 
         {
@@ -292,7 +307,7 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
                 <span>@{tweet.quoted_tweet.user.screen_name}</span>
               </span>
               <span class="tweet-card__quote-body" dir="auto">
-                {cleanText(tweet.quoted_tweet.text)}
+                {cleanText(tweet.quoted_tweet)}
               </span>
               {
                 photos(tweet.quoted_tweet).length > 0 && (
@@ -366,12 +381,34 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
     max-width: none;
     width: 100%;
     box-sizing: border-box;
-    border: 1px solid var(--border-medium);
-    background: var(--surface);
-    color: var(--text-primary);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: white;
     padding: 1rem 1.125rem 0.875rem;
-    font-family: var(--font-sans);
-    font-style: normal;
+  }
+
+  .tweet-card a:not(.tweet-missing__link, .tweet-card__link) {
+    font-weight: inherit;
+  }
+
+  .tweet-card__link {
+    display: block;
+    width: fit-content;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .tweet-card__body + .tweet-card__link {
+    margin-top: 0.75rem;
+  }
+
+  .tweet-card img:not(.tweet-card__quote-img) {
+    margin: 0;
+  }
+
+  .tweet-card time {
+    color: inherit;
+    font: inherit;
   }
 
   .tweet-card--missing {
@@ -383,27 +420,27 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
     margin: 0 0 0.35rem;
     font-size: 0.95rem;
     font-weight: 600;
-    color: var(--text-primary);
+    color: var(--ink);
   }
 
   .tweet-missing__body {
     margin: 0 0 0.75rem;
     font-size: 0.875rem;
-    color: var(--text-secondary);
+    color: var(--ink-soft);
   }
 
   .tweet-missing__link {
     display: inline-flex;
     min-height: 44px;
     align-items: center;
-    color: var(--ind-accent);
+    color: var(--burnt);
     font-size: 0.8125rem;
     font-weight: 600;
     text-decoration: none;
   }
 
   .tweet-missing__link:hover {
-    color: var(--ind-accent-hover);
+    color: var(--ink);
   }
 
   .tweet-card__header {
@@ -429,7 +466,7 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
     border-radius: 9999px;
     object-fit: cover;
     flex-shrink: 0;
-    background: var(--surface-elevated);
+    background: var(--tint);
   }
 
   .tweet-card__meta {
@@ -445,7 +482,7 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
     gap: 0.25rem;
     font-size: 0.9375rem;
     font-weight: 700;
-    color: var(--text-primary);
+    color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -460,7 +497,7 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
 
   .tweet-card__handle {
     font-size: 0.875rem;
-    color: var(--text-muted);
+    color: var(--ink-soft);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -468,7 +505,7 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
 
   .tweet-card__x {
     flex-shrink: 0;
-    color: var(--text-muted);
+    color: var(--ink-soft);
     width: 44px;
     height: 44px;
     display: inline-flex;
@@ -482,7 +519,7 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
   }
 
   .tweet-card__x:hover {
-    color: var(--text-primary);
+    color: var(--ink);
   }
 
   .tweet-card__body {
@@ -491,13 +528,18 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
     overflow-wrap: anywhere;
     font-size: 1.0625rem;
     line-height: 1.5;
-    color: var(--text-primary);
+    color: var(--ink);
   }
 
   .tweet-card__media {
     margin-top: 0.75rem;
-    border: 1px solid var(--border-soft);
+    border: 1px solid var(--line-soft);
+    border-radius: 9px;
     overflow: hidden;
+  }
+
+  .tweet-card__media img {
+    border-radius: 0;
   }
 
   .tweet-card__media--grid {
@@ -507,8 +549,18 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
   }
 
   .tweet-card__media-link {
+    position: relative;
     display: block;
     line-height: 0;
+  }
+
+  .tweet-card__media-link:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--yellow);
+    outline: 2px solid var(--ink);
+    outline-offset: -5px;
   }
 
   .tweet-card__media img {
@@ -523,15 +575,15 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
     display: block;
     margin-top: 0.75rem;
     padding: 0.75rem;
-    border: 1px solid var(--border-medium);
-    background: var(--bg-main);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--paper);
     text-decoration: none;
     color: inherit;
-    transition: border-color var(--transition-fast);
   }
 
   .tweet-card__quote:hover {
-    border-color: var(--border-strong);
+    border-color: var(--ink);
   }
 
   .tweet-card__quote-author {
@@ -539,7 +591,7 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
     align-items: center;
     gap: 0.4rem;
     font-size: 0.8125rem;
-    color: var(--text-muted);
+    color: var(--ink-soft);
     margin-bottom: 0.35rem;
   }
 
@@ -551,7 +603,7 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
   }
 
   .tweet-card__quote-author strong {
-    color: var(--text-primary);
+    color: var(--ink);
     font-weight: 700;
   }
 
@@ -561,7 +613,7 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
     overflow-wrap: anywhere;
     font-size: 0.9375rem;
     line-height: 1.45;
-    color: var(--text-secondary);
+    color: var(--ink-soft);
   }
 
   .tweet-card__quote-img {
@@ -569,7 +621,7 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
     width: 100%;
     height: auto;
     margin: 0.65rem 0 0;
-    border: 1px solid var(--border-soft);
+    border: 1px solid var(--line-soft);
   }
 
   .tweet-card__footer {
@@ -580,21 +632,21 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
     gap: 0.5rem 1rem;
     margin-top: 0.85rem;
     padding-top: 0.75rem;
-    border-top: 1px solid var(--border-soft);
+    border-top: 1px solid var(--line-soft);
     font-size: 0.8125rem;
-    color: var(--text-muted);
+    color: var(--ink-soft);
   }
 
   .tweet-card__date {
     display: inline-flex;
     min-height: 44px;
     align-items: center;
-    color: var(--text-muted);
+    color: var(--ink-soft);
     text-decoration: none;
   }
 
   .tweet-card__date:hover {
-    color: var(--ind-accent);
+    color: var(--burnt);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
@@ -605,7 +657,7 @@ const postedAt = tweet ? formatDate(tweet.created_at) : null;
   }
 
   .tweet-card__stats strong {
-    color: var(--text-secondary);
+    color: var(--ink-soft);
     font-weight: 600;
   }
 </style>

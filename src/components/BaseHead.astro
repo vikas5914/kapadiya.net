@@ -75,15 +75,15 @@ if (title && title !== metaData.title) {
   }}
   extend={{
     link: [
-      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
+      { rel: "icon", type: "image/png", sizes: "192x192", href: "/seal-icon-192.png" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/seal-icon-32.png" },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/site.webmanifest" },
     ],
     meta: [
       {
         property: "og:logo",
-        content: new URL("/favicon.png", metaData.baseUrl).href,
+        content: new URL("/seal-icon-192.png", metaData.baseUrl).href,
       },
     ],
   }}

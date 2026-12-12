@@ -6,12 +6,30 @@ interface Props {
 const { title = "Pro tip" } = Astro.props;
 ---
 
-<aside class="pro-tip mb-6 border border-border-strong bg-surface-elevated p-6">
-  <div class="mb-4 flex items-center gap-3">
-    <span class="flex size-6 shrink-0 items-center justify-center bg-ind-accent font-mono text-xs font-bold leading-none text-text-on-accent" aria-hidden="true">+</span>
-    <h3 class="pro-tip__title m-0 text-base font-bold leading-snug text-text-primary">{title}</h3>
-  </div>
-  <div class="text-text-secondary">
-    <slot />
-  </div>
+<aside>
+  <b>{title}</b>
+  <slot />
 </aside>
+
+<style>
+  aside {
+    margin: 1.7em 0;
+    padding: 18px 22px;
+    border: 2px solid;
+    border-radius: 9px;
+    background: var(--note);
+    line-height: 1.5;
+  }
+  b {
+    display: block;
+    margin-bottom: 0.4em;
+    font: 800 1.12em/1.25 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  aside > :global(:last-child) {
+    margin-bottom: 0;
+  }
+  aside :global(:not(pre) > code) {
+    background: #fff8dc;
+  }
+</style>
