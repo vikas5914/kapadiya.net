@@ -169,4 +169,5 @@ A seal sits at a desk full of books, cables and plants. The site is light, warm 
 - Introduce the person first, then the projects, then the blog.
 - Do not use shadows, gradients or scroll effects.
 - Keep a visible focus ring on every control: ink on paper, yellow on ink.
-- Motion is only small hover and open states. All of it stops under `prefers-reduced-motion`.
+- Motion is small hover and open states, plus the quiet homepage scene in `DeskScene.astro`: the seal breathes and blinks, one line of code types itself, and the coffee steams. Do not add more. All of it stops under `prefers-reduced-motion`.
+- Links to other sites open in a new tab.

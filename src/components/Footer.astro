@@ -13,7 +13,11 @@ const links = [
 
 <footer>
   {links.map(([name, url]) => (
-    <a href={url}>{name}</a>
+    <a
+      href={url}
+      target={url.startsWith("http") ? "_blank" : undefined}
+      rel={url.startsWith("http") ? "noopener" : undefined}
+    >{name}</a>
   ))}
   <a href="#top" aria-label="Back to top">
     <ArrowUp size={22} />

@@ -1,7 +1,6 @@
 ---
-import { Image } from "astro:assets";
 import { ArrowDown, ArrowRight, ArrowUpRight, Mail, MapPin, Plus } from "lucide-react";
-import studio from "@images/desk-studio.webp";
+import DeskScene from "../components/DeskScene.astro";
 import Base from "../layouts/Base.astro";
 import { metaData, projects, socialLinks } from "../config";
 import { getPosts, serializePost } from "../lib/agentContent";
@@ -77,8 +76,9 @@ const pins = [
           </span>
         </h1>
         <p>
-          I’m an AI engineer building <a href="https://sloosh.ai/">Sloosh</a>, an AI image and video
-          studio.
+          I’m an AI engineer building{" "}
+          <a href="https://sloosh.ai/" target="_blank" rel="noopener">Sloosh</a>, an AI image and
+          video studio.
         </p>
         <p>
           I started out building websites with PHP. A decade later, I used it to make a manga reader
@@ -88,20 +88,13 @@ const pins = [
           <a class="button" href={socialLinks.email}>
             <Mail size={19} /> Say hello
           </a>
-          <a href={socialLinks.github}>
+          <a href={socialLinks.github} target="_blank" rel="noopener">
             GitHub <ArrowUpRight size={19} />
           </a>
         </div>
       </article>
       <figure>
-        <Image
-          src={studio}
-          alt="Vikas’s seal avatar at a desk with a tiny keyboard and a shelf full of books"
-          widths={[480, 640, 768, 1024, 1254]}
-          sizes="(max-width: 600px) 85vw, (max-width: 840px) 542px, min(45vw, 673px)"
-          loading="eager"
-          fetchpriority="high"
-        />
+        <DeskScene />
         {pins.map((pin, i) => (
           <button
             type="button"
@@ -140,7 +133,7 @@ const pins = [
         {projects.map((p) => (
           <article>
             <p>{p.story}</p>
-            <a href={p.url}>
+            <a href={p.url} target="_blank" rel="noopener">
               {p.title} <ArrowUpRight />
             </a>
             <p class="what">{p.description}</p>
@@ -229,11 +222,6 @@ const pins = [
     position: relative;
     isolation: isolate;
     background: var(--paper);
-  }
-  figure img {
-    width: 100%;
-    height: auto;
-    mix-blend-mode: multiply;
   }
   h1 {
     font-size: clamp(40px, 5.45vw, 85px);
