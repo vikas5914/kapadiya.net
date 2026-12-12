@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import { ArrowDown, ArrowUp, ArrowUpRight, Mail, MapPin, Plus } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Mail, MapPin, Plus } from "lucide-react";
 import avatar from "@images/seal-avatar.jpg";
 import studio from "@images/desk-studio.webp";
 import DeskLayout from "../layouts/DeskLayout.astro";
@@ -127,23 +127,26 @@ const pins = [
           loading="eager"
           fetchpriority="high"
         />
-        {pins.map((pin) => (
+        {pins.map((pin, i) => (
           <button
             type="button"
             class="pin"
             style={`left:${pin.x}%;top:${pin.y}%`}
-            aria-controls="detail"
+            aria-controls={`note-${i}`}
             aria-label={pin.label}
             aria-expanded="false"
-            data-copy={pin.copy}
           >
             <Plus size={21} strokeWidth={3} />
           </button>
         ))}
-        <figcaption id="detail" hidden aria-live="polite">
-          <b></b>
-          <span></span>
-          <button aria-label="Close note">×</button>
+        <figcaption aria-live="polite">
+          {pins.map((pin, i) => (
+            <div id={`note-${i}`} class="note" hidden>
+              <b>{pin.label}</b>
+              {pin.copy}
+              <button type="button" aria-label="Close note">×</button>
+            </div>
+          ))}
         </figcaption>
       </figure>
     </section>
@@ -171,8 +174,13 @@ const pins = [
       </div>
     </section>
     <section id="blog" class="list">
-      <h2>On the blog</h2>
       <div>
+        <h2>On the blog</h2>
+        <a class="all" href="/blog/">
+          All posts <ArrowRight size={18} />
+        </a>
+      </div>
+      <div class="posts">
         {posts.map((post) => (
           <a href={`/blog/${post.slug}/`}>
             <time datetime={post.published}>{formatDate(post.published)}</time>
@@ -193,25 +201,25 @@ const pins = [
   </footer>
   <script is:inline>
     const pins = [...document.querySelectorAll(".pin")];
-    const caption = document.getElementById("detail");
-    let active;
-    function toggle(pin) {
-      active = active === pin ? null : pin;
-      for (const el of pins) el.setAttribute("aria-expanded", String(el === active));
-      caption.hidden = !active;
-      if (active) {
-        caption.querySelector("b").textContent = active.getAttribute("aria-label");
-        caption.querySelector("span").textContent = active.dataset.copy;
+    const noteFor = (pin) => document.getElementById(pin.getAttribute("aria-controls"));
+    let active = null;
+    function show(pin) {
+      active = pin;
+      for (const el of pins) {
+        el.setAttribute("aria-expanded", String(el === pin));
+        noteFor(el).hidden = el !== pin;
       }
     }
-    function closeNote() {
-      active?.focus({ preventScroll: true });
-      toggle(null);
+    function close() {
+      if (noteFor(active).contains(document.activeElement)) active.focus({ preventScroll: true });
+      show(null);
     }
-    for (const pin of pins) pin.onclick = () => toggle(pin);
-    caption.querySelector("button").onclick = closeNote;
+    for (const pin of pins) {
+      pin.onclick = () => show(active === pin ? null : pin);
+      noteFor(pin).querySelector("button").onclick = close;
+    }
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && active) closeNote();
+      if (e.key === "Escape" && active) close();
     });
   </script>
 </DeskLayout>
@@ -238,7 +246,7 @@ const pins = [
     width: fit-content;
   }
   a:hover {
-    color: #b73803;
+    color: var(--burnt);
     text-decoration: underline;
   }
   header,
@@ -287,7 +295,7 @@ const pins = [
     white-space: nowrap;
   }
   h1 i {
-    color: #ef6324;
+    color: var(--orange);
     font-style: normal;
   }
   #about p {
@@ -312,7 +320,7 @@ const pins = [
     border-radius: 30px;
   }
   .contact a:first-child:hover {
-    background: #a43912;
+    background: var(--burnt);
     text-decoration: none;
   }
   .pin {
@@ -326,21 +334,22 @@ const pins = [
     width: 36px;
     height: 36px;
     border-radius: 100%;
-    transition:
-      rotate 0.2s,
-      background 0.2s;
+    transition: background 0.2s;
   }
   .pin:hover,
   .pin:focus-visible,
   .pin[aria-expanded="true"] {
     background: #fff;
     color: #143c30;
-    outline-color: #ec6325;
+    outline-color: var(--orange);
+  }
+  .pin :global(svg) {
+    transition: transform 0.2s;
   }
   .pin[aria-expanded="true"] :global(svg) {
     transform: rotate(45deg);
   }
-  figcaption {
+  .note {
     position: absolute;
     bottom: 3%;
     left: 8%;
@@ -353,12 +362,12 @@ const pins = [
     font-size: clamp(15px, 1.35vw, 20px);
     line-height: 1.28;
   }
-  figcaption b {
+  .note b {
     display: block;
     font-weight: 800;
     margin-bottom: 0.3em;
   }
-  figcaption button {
+  .note button {
     position: absolute;
     right: 3px;
     top: 2px;
@@ -388,7 +397,7 @@ const pins = [
     letter-spacing: -0.025em;
   }
   .list article + article,
-  #blog a + a {
+  .posts a + a {
     border-top: 1px solid #cfd8cb;
     padding-top: 1.6em;
     margin-top: 1.6em;
@@ -396,6 +405,11 @@ const pins = [
   .list article p {
     margin-bottom: 8px;
     font-size: clamp(16px, 1.4vw, 20px);
+  }
+  .list .all {
+    margin-top: 1em;
+    font: 700 17px var(--font-body);
+    letter-spacing: 0;
   }
   small,
   time {
@@ -407,7 +421,7 @@ const pins = [
     display: block;
     margin-top: 10px;
   }
-  #blog a {
+  .posts a {
     display: grid;
     grid-template-columns: 110px 1fr auto;
     width: 100%;
@@ -485,14 +499,14 @@ const pins = [
       width: 30px;
       height: 30px;
     }
-    figcaption {
+    .note {
       left: 0;
       right: 0;
       bottom: -10%;
       padding: 11px 28px 11px 14px;
       font-size: 14px;
     }
-    #blog a {
+    .posts a {
       grid-template-columns: 1fr auto;
       gap: 6px 12px;
     }

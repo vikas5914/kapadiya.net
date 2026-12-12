@@ -77,8 +77,7 @@
     "motion": [
       { "name": "transition-fast", "value": "160ms ease", "purpose": "Micro state changes." },
       { "name": "transition-base", "value": "240ms ease", "purpose": "Default hover and color transitions." },
-      { "name": "transition-slow", "value": "400ms ease", "purpose": "Reserved for larger direct interactions." },
-      { "name": "dot-field", "value": "30fps capped canvas", "purpose": "The hero's sole ambient motion; static under reduced motion." }
+      { "name": "transition-slow", "value": "400ms ease", "purpose": "Reserved for larger direct interactions." }
     ],
     "breakpoints": [
       { "name": "sm", "value": "640px" },
@@ -125,8 +124,8 @@
     {
       "name": "Navigation",
       "kind": "nav",
-      "description": "Four compact destinations plus a persistent GitHub action.",
-      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"ds-nav-link ds-nav-link-active\">Work</a><a href=\"#\" class=\"ds-nav-link\">About</a><a href=\"#\" class=\"ds-nav-link\">Notes</a><a href=\"#\" class=\"ds-nav-github\">GitHub ↗</a></nav>",
+      "description": "Three compact destinations plus a persistent GitHub action.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"ds-nav-link ds-nav-link-active\">Work</a><a href=\"#\" class=\"ds-nav-link\">About</a><a href=\"#\" class=\"ds-nav-link\">Blog</a><a href=\"#\" class=\"ds-nav-github\">GitHub ↗</a></nav>",
       "css": ".ds-nav { display:flex; align-items:stretch; min-height:64px; border:1px solid var(--border-medium,rgba(255,255,255,.12)); } .ds-nav-link,.ds-nav-github { display:flex; align-items:center; padding:0 18px; font-family:'Geist Mono Variable',monospace; font-size:.75rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase; text-decoration:none; color:var(--text-secondary,#a8a29e); } .ds-nav-link:hover,.ds-nav-link-active { color:var(--ind-accent,#f25c05); } .ds-nav-github { margin-left:auto; background:var(--ind-accent,#f25c05); color:#000; } .ds-nav-github:hover { background:var(--ind-accent-hover,#ff7a2e); } .ds-nav a:focus-visible { outline:2px solid var(--ind-accent,#f25c05); outline-offset:-2px; }"
     },
     {
@@ -145,8 +144,8 @@
       "One Safety Orange accent with a single committed-color profile panel",
       "Geist proportional type with Geist Mono functional labels",
       "Varied evidence layouts instead of repeated card grids",
-      "A shared 320px to 360px evidence rail aligns navigation, hero, work, writing, and footer",
-      "The hero dot field is the sole ambient motion"
+      "The homepage is an exception: it uses the light Desk design in DESIGN.md section 0, not these tokens",
+      "A shared 320px to 360px evidence rail aligns navigation, hero, work, writing, and footer"
     ],
     "rules": [
       { "name": "The Safety Orange Rule", "body": "Most screens keep orange below 10%; the working-profile panel is the sole large identity surface.", "section": "colors" },
@@ -158,7 +157,7 @@
       "Do keep corners square; only status dots are circular.",
       "Do use shared hairlines and tonal steps for separation.",
       "Do reserve Safety Orange for interaction, state, and the working-profile identity panel.",
-      "Do provide a reduced-motion alternative for the hero dot field.",
+      "Do provide a reduced-motion alternative for every animation.",
       "Do back claims with current stars, forks, and direct repository links."
     ],
     "donts": [
