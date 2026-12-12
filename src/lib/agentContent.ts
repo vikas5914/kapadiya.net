@@ -275,7 +275,7 @@ export async function renderHomeMarkdown() {
     "",
     "## About",
     "",
-    "AI engineer at [ShopOS](https://shopos.ai/) working on [Sloosh](https://sloosh.ai/), agent workflows, LLM APIs, and the TypeScript and Python services underneath them.",
+    "AI engineer building [Sloosh](https://sloosh.ai/), an AI image and video studio.",
     "",
     "## Selected projects",
     "",

@@ -1,9 +1,9 @@
 const metaData = {
   baseUrl: "https://kapadiya.net",
-  title: "Vikas Kapadiya: AI engineer at ShopOS, building Sloosh",
+  title: "Vikas Kapadiya: AI engineer building Sloosh",
   name: "Vikas Kapadiya",
   description:
-    "AI engineer at ShopOS. I work on Sloosh, an AI image and video studio, and build the agents and services behind it.",
+    "AI engineer building Sloosh, an AI image and video studio. Side projects and field notes on AI agents, TypeScript and macOS.",
 };
 
 const socialLinks = {
