@@ -65,7 +65,7 @@ export function getProfilePayload() {
     version: API_VERSION,
     profile: {
       name: metaData.name,
-      title: "AI Engineer at Shopos AI",
+      title: "AI Engineer at ShopOS",
       description: metaData.description,
       url: metaData.baseUrl,
       topics: skillGroups.flatMap((group) => group.items),
@@ -275,7 +275,7 @@ export async function renderHomeMarkdown() {
     "",
     "## About",
     "",
-    "AI engineer at Shopos AI working on agent workflows, LLM APIs, and the TypeScript and Python services underneath them.",
+    "AI engineer at [ShopOS](https://shopos.ai/) working on [Sloosh](https://sloosh.ai/), agent workflows, LLM APIs, and the TypeScript and Python services underneath them.",
     "",
     "## Selected projects",
     "",

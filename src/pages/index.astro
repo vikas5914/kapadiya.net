@@ -53,7 +53,8 @@ const pins = [
         jobTitle: "AI Engineer",
         worksFor: {
           "@type": "Organization",
-          name: "Shopos AI",
+          name: "ShopOS",
+          url: "https://shopos.ai/",
         },
         sameAs: [
           socialLinks.github,
@@ -76,8 +77,9 @@ const pins = [
           </span>
         </h1>
         <p>
-          I’m an AI engineer at <strong>Shopos AI</strong>. I build AI agents, LLM tools, and
-          the TypeScript and Python services behind them.
+          I’m an AI engineer at <a href="https://shopos.ai/">ShopOS</a>. I work on{" "}
+          <a href="https://sloosh.ai/">Sloosh</a>, an AI image and video studio, and build the
+          agents and services behind it.
         </p>
         <p>
           I started out building websites with PHP. A decade later, I used it to make a manga reader
@@ -245,6 +247,10 @@ const pins = [
     font-size: clamp(17px, 1.55vw, 23px);
     font-weight: 450;
     margin-top: 1.4em;
+  }
+  #about p a {
+    display: inline;
+    text-decoration: underline var(--orange) 2px;
   }
   #about p + p {
     margin-top: 0.8em;
