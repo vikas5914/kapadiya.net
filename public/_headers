@@ -44,3 +44,7 @@ https://:project.pages.dev/*
   Cache-Control: public, s-maxage=2592000, stale-while-revalidate=86400
   Content-Signal: ai-train=no, search=yes, ai-input=yes
   Vary: Accept
+
+/rss.xml
+  ! Cache-Control
+  Cache-Control: public, max-age=3600
