@@ -7,8 +7,8 @@ const image = {
   src: studio,
   widths: [480, 640, 768, 1024, 1254],
   sizes: "(max-width: 600px) 85vw, (max-width: 840px) 542px, min(45vw, 673px)",
-  loading: "eager",
-} as const;
+  loading: "eager" as const,
+};
 
 // The outline of the seal, in percent of the image. It follows the seal in desk-studio.webp.
 const outline =
@@ -58,7 +58,8 @@ const outline =
     height: 100%;
     pointer-events: none;
   }
-  /* The seal only grows from its size in the picture, so the still copy below never shows. */
+  /* The seal grows to hide the still copy below it. A scale above about 1.015 shows a double
+     edge at the hands and the whiskers. */
   .seal {
     transform-origin: 15% 61%;
     animation: breathe 4.8s ease-in-out infinite;
