@@ -29,20 +29,20 @@ AI engineer who ships. A decade of shipping on the web, now building AI products
 
 ## Brand Personality
 
-Precise, understated, technical. Quiet confidence — the dark machine-shop aesthetic (mono uppercase labels, hard 1px borders, numbered rows, orange accent) says craft without shouting. The voice is direct and specific; specifics over adjectives.
+Precise, understated, technical. Quiet confidence with a sense of humor — the light Desk design (a seal at a desk, ink green on warm paper, plain sentences) says craft without shouting. The voice is direct and specific; specifics over adjectives.
 
 ## Anti-references
 
 - Corporate/resume site: stiff LinkedIn-in-website-form, headshot-and-timeline energy, formal résumé structure.
-- Overdesigned showpiece: Awwwards-style scroll-jacking and effects that bury the content. Motion serves the content (the ASCII terrain shader sets tone, then gets out of the way), never the reverse.
+- Overdesigned showpiece: Awwwards-style scroll-jacking and effects that bury the content. Motion serves the content, never the reverse.
 
 ## Design Principles
 
 - **Proof over talk.** Every claim is backed by an artifact — a starred repo, a shipped tool, a post. Show the work; don't describe it.
-- **Practice what you preach.** The site itself is evidence (it runs on astro-takumi, the shader is hand-built). Craft in the site is a proxy for craft in the work.
+- **Practice what you preach.** The site itself is evidence (it runs on astro-takumi). Craft in the site is a proxy for craft in the work.
 - **Understated precision.** Restraint is the flex. Hierarchy, alignment, and typography carry the design; effects are rare and earned.
 - **Fast to the point.** Visitors skim. The one-line takeaway and the path to GitHub must survive a five-second visit.
 
 ## Accessibility & Inclusion
 
-Best-effort, no formal WCAG target. Keep the existing good defaults: reduced-motion alternatives (the hero shader degrades to a static frame), readable contrast on the dark palette, keyboard-reachable navigation.
+Best-effort, no formal WCAG target. Keep the existing good defaults: reduced-motion alternatives, readable contrast, keyboard-reachable navigation.

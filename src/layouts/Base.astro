@@ -1,4 +1,15 @@
 ---
+import BaseHead from "../components/BaseHead.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import WebMcp from "../components/WebMcp.astro";
+
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/hanken-grotesk";
+import "@fontsource-variable/hanken-grotesk/wght-italic.css";
+import "@fontsource-variable/geist-mono";
+import "@styles/global.css";
+
 interface Props {
   title?: string;
   description?: string;
@@ -11,79 +22,30 @@ interface Props {
   author?: string;
 }
 
-import BaseHead from "../components/BaseHead.astro";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
-import WebMcp from "../components/WebMcp.astro";
-
-import "@styles/global.css";
-
-const {
-  title,
-  description,
-  image,
-  pageType,
-  publishedTime,
-  modifiedTime,
-  section,
-  tags,
-  author,
-} = Astro.props;
+const { author, ...head } = Astro.props;
 ---
 
-<html lang="en" class="[color-scheme:dark]">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#141414" />
-
+    <meta name="theme-color" content="#fdfcf5" />
     <meta
       name="googlebot"
       content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1"
     />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <BaseHead
-      title={title}
-      description={description}
-      image={image}
-      pageType={pageType}
-      publishedTime={publishedTime}
-      modifiedTime={modifiedTime}
-      section={section}
-      tags={tags}
-    />
+    <BaseHead {...head} />
     {author && <meta name="author" content={author} />}
     <slot name="head" />
   </head>
-  <body class="antialiased min-h-screen flex flex-col">
-    <a
-      href="#main-content"
-      class="skip-link sr-only bg-ind-accent font-mono text-xs font-semibold tracking-[0.1em] text-text-on-accent uppercase focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:px-4 focus:py-3"
-    >
-      Skip to content
-    </a>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <Header />
-    <main id="main-content" class="flex-1 pt-16">
+    <main id="main-content">
       <slot />
     </main>
     <Footer />
     <WebMcp />
-    <script is:inline>
-      // Fallback for browsers that don't support scroll-driven CSS animations (e.g. Firefox)
-      if (!CSS.supports('animation-timeline', 'scroll()')) {
-        const progress = document.querySelector('#scroll-progress');
-        if (progress) {
-          const updateProgress = () => {
-            const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-            const scrolled = window.scrollY;
-            const progressPercentage = scrollable > 0 ? scrolled / scrollable : 0;
-            progress.style.transform = `scaleX(${progressPercentage})`;
-          };
-          window.addEventListener('scroll', updateProgress, { passive: true });
-          window.addEventListener('resize', updateProgress, { passive: true });
-          updateProgress();
-        }
-      }
-    </script>
   </body>
 </html>

@@ -6,65 +6,54 @@ const h = createElement as (...args: any[]) => ReactNode;
 export async function renderOpenGraphImage({
   title,
   description,
-  document,
   pathname,
 }: RenderFunctionInput): Promise<ReactNode> {
-  const displayTitle = title.replace(/ \| Vikas Kapadiya$/, "");
-  const category =
-    document
-      .querySelector('meta[property="article:section"]')
-      ?.getAttribute("content") ?? (pathname.startsWith("/blog/") ? "Writing" : "AI Engineer");
-  const eyebrow = category.toUpperCase();
-  const summary = description?.slice(0, 150) ?? "Agents, LLM tooling, TypeScript, and open source.";
+  const isHome = pathname.replaceAll("/", "") === "";
+  const displayTitle = isHome ? "Hey, I’m Vikas Kapadiya" : title.replace(/ \| Vikas Kapadiya$/, "");
+  const summary =
+    description && description.length > 130
+      ? `${description.slice(0, 130).replace(/\s+\S*$/, "")}…`
+      : description;
+  const titleSize = displayTitle.length > 48 ? "text-[54px]" : "text-[70px]";
 
   return h(
     "div",
     {
-      tw: "h-full w-full flex flex-col justify-between bg-[#141414] text-[#e8e4df] px-[72px] py-[60px] relative",
+      tw: "h-full w-full flex items-center bg-[#fdfcf5] text-[#133a35] pl-[64px]",
+      style: { fontFamily: "Hanken Grotesk" },
     },
     h(
       "div",
-      { tw: "flex items-center justify-between relative" },
+      { tw: "flex flex-col justify-between w-[610px] h-full py-[60px]" },
       h(
         "div",
-        { tw: "flex items-center" },
-        h(
-          "div",
-          {
-            tw: "flex items-center justify-center w-[52px] h-[52px] bg-[#f25c05] text-black text-[20px] font-bold mr-4",
-          },
-          "VK",
-        ),
-        h("div", { tw: "text-[22px] font-bold tracking-wide" }, "VIKAS KAPADIYA"),
-      ),
-      h("div", { tw: "text-[20px] text-[#9c9590]" }, "KAPADIYA.NET"),
-    ),
-    h(
-      "div",
-      { tw: "flex flex-col relative max-w-[1040px]" },
-      h(
-        "div",
-        { tw: "text-[#f25c05] text-[20px] font-bold tracking-[0.16em] mb-6" },
-        eyebrow,
-      ),
-      h(
-        "h1",
         {
-          tw: "text-[62px] leading-[1.03] font-bold tracking-[-0.035em] m-0",
+          tw: "text-[28px] font-extrabold tracking-[-0.035em]",
+          style: { fontFamily: "Bricolage Grotesque" },
         },
-        displayTitle,
+        "kapadiya.net",
       ),
       h(
-        "p",
-        { tw: "text-[24px] leading-[1.4] text-[#a8a29e] mt-7 mb-0 max-w-[980px]" },
-        summary,
+        "div",
+        { tw: "flex flex-col" },
+        h(
+          "h1",
+          {
+            tw: `${titleSize} leading-[1.02] font-extrabold tracking-[-0.04em] m-0`,
+            style: { fontFamily: "Bricolage Grotesque" },
+          },
+          displayTitle,
+          isHome && h("span", { tw: "text-[#ef6324]" }, "."),
+        ),
+        h("p", { tw: "text-[25px] leading-[1.35] text-[#4b675b] mt-6 mb-0" }, summary),
       ),
+      h("div", { tw: "text-[22px] text-[#4b675b]" }, "Vikas Kapadiya, AI engineer"),
     ),
-    h(
-      "div",
-      { tw: "flex items-center justify-between relative border-t border-[#3f3f3f] pt-6" },
-      h("div", { tw: "text-[18px] text-[#a8a29e]" }, "Agents · TypeScript · Open source"),
-      h("div", { tw: "text-[18px] text-[#f25c05] font-bold" }, "READ /"),
-    ),
+    h("img", {
+      src: "desk-studio",
+      width: 500,
+      height: 500,
+      style: { marginLeft: 16, mixBlendMode: "multiply" },
+    }),
   );
 }

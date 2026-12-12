@@ -1,22 +1,21 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
-import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
 import { satteri } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 
 import astroTakumi from "astro-takumi";
 import { renderOpenGraphImage } from "./src/lib/ogRenderer";
-import { industrialShikiTheme } from "./src/lib/shikiTheme";
+import { deskShikiTheme } from "./src/lib/shikiTheme";
 import * as fs from "fs";
+
+const font = (/** @type {string} */ name) =>
+  fs.readFileSync(`node_modules/@fontsource-variable/${name}/files/${name}-latin-wght-normal.woff2`);
 
 // https://astro.build/config
 export default defineConfig({
   site: "https://kapadiya.net",
-  vite: {
-    plugins: [tailwindcss()],
-  },
   integrations: [
     react({
       experimentalReactChildren: true,
@@ -26,10 +25,10 @@ export default defineConfig({
     astroTakumi({
       options: {
         fonts: [
-          fs.readFileSync(
-            "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2"
-          ),
+          { name: "Bricolage Grotesque", data: font("bricolage-grotesque") },
+          { name: "Hanken Grotesk", data: font("hanken-grotesk") },
         ],
+        images: [{ src: "desk-studio", data: fs.readFileSync("src/assets/images/desk-studio.webp") }],
       },
       render: renderOpenGraphImage,
     }),
@@ -37,7 +36,7 @@ export default defineConfig({
   markdown: {
     processor: satteri(),
     shikiConfig: {
-      theme: industrialShikiTheme,
+      theme: deskShikiTheme,
     },
   },
   trailingSlash: "always",

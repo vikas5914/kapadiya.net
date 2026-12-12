@@ -6,7 +6,6 @@ import { metaData } from "../../config";
 import CustomLink from "@components/mdx/CustomLink.astro";
 import FeaturedImage from "@components/mdx/FeaturedImage.astro";
 import Image from "@components/mdx/Image.astro";
-import Paragraph from "@components/mdx/Paragraph.astro";
 import ProTip from "@components/mdx/ProTip.astro";
 import Tweet from "@components/mdx/Tweet.astro";
 import YouTube from "@components/mdx/YouTube.astro";
@@ -49,10 +48,8 @@ const { Content, headings } = await render(post);
   updated={post.data.updated}
   readTime={post.data.readTime}
   category={post.data.category}
-  featured={post.data.featured}
   slug={post.data.slug}
   cover={post.data.cover}
-  excerpt={post.data.excerpt}
   tags={post.data.tags}
   headings={headings}
   ><section>
@@ -124,7 +121,6 @@ const { Content, headings } = await render(post);
         Tweet,
         YouTube,
         a: CustomLink,
-        p: Paragraph,
       }}
     />
   </section>

@@ -1,27 +1,13 @@
 ---
 import { Image } from "astro:assets";
-import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Mail, MapPin, Plus } from "lucide-react";
-import avatar from "@images/seal-avatar.jpg";
+import { ArrowDown, ArrowRight, ArrowUpRight, Mail, MapPin, Plus } from "lucide-react";
 import studio from "@images/desk-studio.webp";
-import DeskLayout from "../layouts/DeskLayout.astro";
+import Base from "../layouts/Base.astro";
 import { metaData, projects, socialLinks } from "../config";
 import { getPosts, serializePost } from "../lib/agentContent";
+import { formatDate } from "../lib/formatDate";
 
 const posts = (await getPosts()).slice(0, 7).map(serializePost);
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-
-const socials = [
-  ["GitHub", socialLinks.github],
-  ["X", socialLinks.twitter],
-  ["Bluesky", socialLinks.bluesky],
-  ["LinkedIn", socialLinks.linkedin],
-];
 
 const pins = [
   {
@@ -45,7 +31,7 @@ const pins = [
 ];
 ---
 
-<DeskLayout title={metaData.title} description={metaData.description}>
+<Base title={metaData.title} description={metaData.description}>
   <script
     slot="head"
     is:inline
@@ -77,20 +63,6 @@ const pins = [
       },
     ])}
   />
-  <header id="top">
-    <a class="home" href="#top">
-      <Image src={avatar} alt="" width={45} height={45} densities={[1, 2]} loading="eager" />
-      kapadiya.net
-    </a>
-    <nav>
-      <a href="#projects">Projects</a>
-      <a href="#blog">Blog</a>
-      <a href={socialLinks.email}>
-        Email <ArrowUpRight size={16} />
-      </a>
-    </nav>
-  </header>
-  <main id="main-content">
     <section id="about">
       <article>
         <h1>
@@ -110,7 +82,7 @@ const pins = [
           for my iPhone.
         </p>
         <div class="contact">
-          <a href={socialLinks.email}>
+          <a class="button" href={socialLinks.email}>
             <Mail size={19} /> Say hello
           </a>
           <a href={socialLinks.github}>
@@ -190,15 +162,6 @@ const pins = [
         ))}
       </div>
     </section>
-  </main>
-  <footer>
-    {socials.map(([name, url]) => (
-      <a href={url}>{name}</a>
-    ))}
-    <a href="#top" aria-label="Back to top">
-      <ArrowUp size={22} />
-    </a>
-  </footer>
   <script is:inline>
     (() => {
       const pins = [...document.querySelectorAll(".pin")];
@@ -224,11 +187,8 @@ const pins = [
       });
     })();
   </script>
-</DeskLayout>
+</Base>
 <style>
-  header,
-  footer,
-  nav,
   .strip,
   .contact,
   .strip span,
@@ -237,34 +197,14 @@ const pins = [
     align-items: center;
     gap: 0.42em;
   }
-  nav,
-  footer,
   .contact {
     gap: clamp(20px, 3vw, 46px);
   }
   a {
-    text-decoration: none;
-    font-weight: 700;
     width: fit-content;
   }
-  a:hover {
-    color: var(--burnt);
-    text-decoration: underline;
-  }
-  header,
   .strip {
     justify-content: space-between;
-  }
-  header {
-    padding: clamp(18px, 3.6vh, 40px) 0;
-  }
-  .home {
-    font: 800 23px var(--font-display);
-    letter-spacing: -0.035em;
-  }
-  .home img {
-    border-radius: 50%;
-    object-fit: cover;
   }
   #about {
     display: grid;
@@ -279,26 +219,18 @@ const pins = [
   figure {
     position: relative;
     isolation: isolate;
+    background: var(--paper);
   }
   figure img {
     width: 100%;
     height: auto;
     mix-blend-mode: multiply;
   }
-  figure {
-    background: #fdfcf5;
-  }
-  h1,
-  h2 {
-    font: 800 clamp(40px, 5.45vw, 85px)/1 var(--font-display);
-    letter-spacing: -0.04em;
+  h1 {
+    font-size: clamp(40px, 5.45vw, 85px);
   }
   h1 span {
     white-space: nowrap;
-  }
-  h1 i {
-    color: var(--orange);
-    font-style: normal;
   }
   #about p {
     max-width: min(90%, 42ch);
@@ -309,28 +241,15 @@ const pins = [
   #about p + p {
     margin-top: 0.8em;
   }
-  strong {
-    font-weight: 800;
-  }
   .contact {
     margin-top: 2em;
-  }
-  .contact a:first-child {
-    padding: 14px 24px;
-    background: var(--ink);
-    color: white;
-    border-radius: 30px;
-  }
-  .contact a:first-child:hover {
-    background: var(--burnt);
-    text-decoration: none;
   }
   .pin {
     position: absolute;
     transform: translate(-50%, -50%);
     display: grid;
     place-items: center;
-    background: #ffde6c;
+    background: var(--yellow);
     border: 2px solid #1d3026;
     outline: 3px solid #fff;
     width: 36px;
@@ -361,7 +280,7 @@ const pins = [
     bottom: 3%;
     left: 8%;
     right: 8%;
-    background: #ffedab;
+    background: var(--note);
     color: #233023;
     border: 2px solid;
     border-radius: 9px;
@@ -382,12 +301,10 @@ const pins = [
     width: 36px;
   }
   .strip,
-  .list,
-  footer {
-    border-top: 1px solid #b9c6b8;
+  .list {
+    border-top: 1px solid var(--line);
   }
-  .strip,
-  footer {
+  .strip {
     padding: 27px 0;
     font-size: 16px;
   }
@@ -405,7 +322,7 @@ const pins = [
   }
   .list article + article,
   .posts a + a {
-    border-top: 1px solid #cfd8cb;
+    border-top: 1px solid var(--line-soft);
     padding-top: 1.6em;
     margin-top: 1.6em;
   }
@@ -418,12 +335,6 @@ const pins = [
     font: 700 17px var(--font-body);
     letter-spacing: 0;
   }
-  small,
-  time {
-    color: #4b675b;
-    font: 500 15px var(--font-body);
-    letter-spacing: 0;
-  }
   small {
     display: block;
     margin-top: 10px;
@@ -434,9 +345,6 @@ const pins = [
     width: 100%;
     font-size: clamp(19px, 1.6vw, 25px);
     gap: 14px;
-  }
-  footer a:last-child {
-    margin-left: auto;
   }
   @media (max-width: 840px) {
     #about,
@@ -472,35 +380,10 @@ const pins = [
     }
   }
   @media (max-width: 580px) {
-    :global(body) {
-      padding: 0 5.5vw;
-    }
-    .home {
-      font-size: 17px;
-      gap: 6px;
-    }
-    .home img {
-      width: 32px;
-      height: 32px;
-    }
-    nav {
-      font-size: 15px;
-      gap: 16px;
-    }
-    nav a:last-child {
-      display: none;
-    }
-    header {
-      padding-block: 18px;
-    }
-    .strip,
-    footer {
+    .strip {
       font-size: clamp(12px, 3.6vw, 15px);
       padding-block: 20px;
       gap: 10px;
-    }
-    .contact a:first-child {
-      padding: 12px 19px;
     }
     .pin {
       width: 30px;
