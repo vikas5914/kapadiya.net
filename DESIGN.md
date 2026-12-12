@@ -147,6 +147,17 @@ components:
 
 # Design System: kapadiya.net
 
+## 0. Homepage exception: Desk
+
+The homepage (`src/pages/index.astro`, `src/layouts/DeskLayout.astro`) does not use the Machine Shop system. The blog, the API docs and the 404 page do. The two do not share a stylesheet. Rules below that mention the hero, the dot grid or the working-profile panel describe the previous homepage.
+
+- **Order:** the introduction comes first, then the side projects, then the blog.
+- **Illustration:** the seal avatar at its desk, with three pins that open short notes. It is the only decoration.
+- **Color:** paper #fdfcf5, ink green #133a35, orange #ef6324 for the name's full stop, burnt orange #b73803 on hover, and yellow #ffde6c for the pins.
+- **Type:** Bricolage Grotesque for headings and links, Hanken Grotesk for text. Sentence case throughout.
+- **Shape:** round pins and buttons, hairline section rules, no shadows.
+- **Voice:** first person, short and plain. Each project starts with the reason it exists.
+
 ## 1. Overview
 
 **Creative North Star: "The Machine Shop"**
@@ -251,14 +262,11 @@ The site currently has no form inputs. If one is added: 1px Border Medium on Sur
 
 ### Navigation
 - Fixed header on Shop Floor with a 1px Border Medium bottom rule; 64px tall.
-- The primary destinations are Work, About, Notes, and Blog. Links use the Label voice in Text Secondary; hover turns Text Primary and active turns Safety Orange; active links carry `aria-current`.
+- The primary destinations are Work, About, and Blog. Links use the Label voice in Text Secondary; hover turns Text Primary and active turns Safety Orange; active links carry `aria-current`.
 - GitHub is the persistent primary action at desktop sizes and closes the mobile menu panel.
 - The desktop navigation group occupies the same shared ledger track as the content below it, including the outer 1px border in its width calculation.
 - A 2px Safety Orange scroll-progress bar grows along the header's bottom edge (scroll-driven animation, reduced-motion-safe).
 - Mobile: hamburger toggles a stacked panel under the header; same link treatment.
-
-### Dot-Grid Hero Canvas (signature)
-A zero-dependency 2D-canvas dot field behind the hero: 26px-spaced 1.5px dots in Text Primary at 14% alpha, shimmering via value noise, glowing Safety Orange and displacing within 180px of the cursor. Capped at 30fps, paused off-screen, static under `prefers-reduced-motion`, absent without JS. A strong left-to-right Shop Floor scrim keeps the headline readable. This remains the one piece of ambient theater the system allows.
 
 ## 6. Do's and Don'ts
 

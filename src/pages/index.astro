@@ -1,14 +1,53 @@
 ---
-import Base from "../layouts/Base.astro";
-import HeroSection from "../components/HeroSection.astro";
-import ProjectsSection from "../components/ProjectsSection.astro";
-import AboutSection from "../components/AboutSection.astro";
-import WritingSection from "../components/WritingSection.astro";
-import { metaData, socialLinks } from "../config";
+import { Image } from "astro:assets";
+import { ArrowDown, ArrowUp, ArrowUpRight, Mail, MapPin, Plus } from "lucide-react";
+import avatar from "@images/seal-avatar.jpg";
+import studio from "@images/desk-studio.webp";
+import DeskLayout from "../layouts/DeskLayout.astro";
+import { metaData, projects, socialLinks } from "../config";
+import { getPosts, serializePost } from "../lib/agentContent";
+
+const posts = (await getPosts()).map(serializePost);
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+const socials = [
+  ["GitHub", socialLinks.github],
+  ["X", socialLinks.twitter],
+  ["Bluesky", socialLinks.bluesky],
+  ["LinkedIn", socialLinks.linkedin],
+];
+
+const pins = [
+  {
+    label: "The books",
+    x: 56,
+    y: 11,
+    copy: "I started with PHP and Laravel. A decade of web work took me through Node.js, React, databases and AWS.",
+  },
+  {
+    label: "The computer",
+    x: 78,
+    y: 40,
+    copy: "I work across the stack. Some weeks I’ll make a product decision, tweak a button and put out an infrastructure fire.",
+  },
+  {
+    label: "The seal",
+    x: 23,
+    y: 52,
+    copy: "That’s my avatar. If you want to talk to the person behind the keyboard, email is the best way to reach me.",
+  },
+];
 ---
 
-<Base title={metaData.title} description={metaData.description}>
+<DeskLayout title={metaData.title} description={metaData.description}>
   <script
+    slot="head"
     is:inline
     type="application/ld+json"
     set:html={JSON.stringify([
@@ -38,8 +77,427 @@ import { metaData, socialLinks } from "../config";
       },
     ])}
   />
-  <HeroSection />
-  <ProjectsSection />
-  <AboutSection />
-  <WritingSection />
-</Base>
+  <header id="top">
+    <a class="home" href="#top">
+      <Image src={avatar} alt="" width={45} height={45} densities={[1, 2]} loading="eager" />
+      kapadiya.net
+    </a>
+    <nav>
+      <a href="#projects">Projects</a>
+      <a href="#blog">Blog</a>
+      <a href={socialLinks.email}>
+        Email <ArrowUpRight size={16} />
+      </a>
+    </nav>
+  </header>
+  <main id="main-content">
+    <section id="about">
+      <article>
+        <h1>
+          Hey, I’m
+          <br />
+          <span>
+            {metaData.name}
+            <i>.</i>
+          </span>
+        </h1>
+        <p>
+          I’m an AI engineer at <strong>Shopos AI</strong>. I build agents and the TypeScript and
+          Python services behind them.
+        </p>
+        <p>
+          I started out building websites with PHP. A decade later, I used it to make a manga reader
+          for my iPhone.
+        </p>
+        <div class="contact">
+          <a href={socialLinks.email}>
+            <Mail size={19} /> Say hello
+          </a>
+          <a href={socialLinks.github}>
+            GitHub <ArrowUpRight size={19} />
+          </a>
+        </div>
+      </article>
+      <figure>
+        <Image
+          src={studio}
+          alt="Vikas’s seal avatar at a desk with a tiny keyboard and a shelf full of books"
+          widths={[480, 768, 1254]}
+          sizes="(max-width: 600px) 85vw, (max-width: 840px) 542px, min(45vw, 673px)"
+          loading="eager"
+          fetchpriority="high"
+        />
+        {pins.map((pin) => (
+          <button
+            type="button"
+            class="pin"
+            style={`left:${pin.x}%;top:${pin.y}%`}
+            aria-controls="detail"
+            aria-label={pin.label}
+            aria-expanded="false"
+            data-copy={pin.copy}
+          >
+            <Plus size={21} strokeWidth={3} />
+          </button>
+        ))}
+        <figcaption id="detail" hidden aria-live="polite">
+          <b></b>
+          <span></span>
+          <button aria-label="Close note">×</button>
+        </figcaption>
+      </figure>
+    </section>
+    <div class="strip">
+      <span>
+        <MapPin size={18} />
+        Gandhinagar, India
+      </span>
+      <a href="#projects">
+        Things I’ve made <ArrowDown size={18} />
+      </a>
+    </div>
+    <section id="projects" class="list">
+      <h2>Side projects</h2>
+      <div>
+        {projects.map((p) => (
+          <article>
+            <p>{p.story}</p>
+            <a href={p.url}>
+              {p.title} <ArrowUpRight />
+            </a>
+            <small>{p.tags.join(" · ")}</small>
+          </article>
+        ))}
+      </div>
+    </section>
+    <section id="blog" class="list">
+      <h2>On the blog</h2>
+      <div>
+        {posts.map((post) => (
+          <a href={`/blog/${post.slug}/`}>
+            <time datetime={post.published}>{formatDate(post.published)}</time>
+            <span data-post-title>{post.title}</span>
+            <ArrowUpRight size={20} />
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+  <footer>
+    {socials.map(([name, url]) => (
+      <a href={url}>{name}</a>
+    ))}
+    <a href="#top" aria-label="Back to top">
+      <ArrowUp size={22} />
+    </a>
+  </footer>
+  <script is:inline>
+    const pins = [...document.querySelectorAll(".pin")];
+    const caption = document.getElementById("detail");
+    let active;
+    function toggle(pin) {
+      active = active === pin ? null : pin;
+      for (const el of pins) el.setAttribute("aria-expanded", String(el === active));
+      caption.hidden = !active;
+      if (active) {
+        caption.querySelector("b").textContent = active.getAttribute("aria-label");
+        caption.querySelector("span").textContent = active.dataset.copy;
+      }
+    }
+    function closeNote() {
+      active?.focus({ preventScroll: true });
+      toggle(null);
+    }
+    for (const pin of pins) pin.onclick = () => toggle(pin);
+    caption.querySelector("button").onclick = closeNote;
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && active) closeNote();
+    });
+  </script>
+</DeskLayout>
+<style>
+  header,
+  footer,
+  nav,
+  .strip,
+  .contact,
+  .strip span,
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.42em;
+  }
+  nav,
+  footer,
+  .contact {
+    gap: clamp(20px, 3vw, 46px);
+  }
+  a {
+    text-decoration: none;
+    font-weight: 700;
+    width: fit-content;
+  }
+  a:hover {
+    color: #b73803;
+    text-decoration: underline;
+  }
+  header,
+  .strip {
+    justify-content: space-between;
+  }
+  header {
+    padding: clamp(18px, 3.6vh, 40px) 0;
+  }
+  .home {
+    font: 800 23px var(--font-display);
+    letter-spacing: -0.035em;
+  }
+  .home img {
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  #about {
+    display: grid;
+    grid-template-columns: 49% 51%;
+    align-items: center;
+    min-height: calc(100svh - 215px);
+    padding: 3vw 0;
+  }
+  #about article {
+    padding: 1vw 0;
+  }
+  figure {
+    position: relative;
+    isolation: isolate;
+  }
+  figure img {
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+  }
+  figure {
+    background: #fdfcf5;
+  }
+  h1,
+  h2 {
+    font: 800 clamp(40px, 5.45vw, 85px)/1 var(--font-display);
+    letter-spacing: -0.04em;
+  }
+  h1 span {
+    white-space: nowrap;
+  }
+  h1 i {
+    color: #ef6324;
+    font-style: normal;
+  }
+  #about p {
+    max-width: min(90%, 42ch);
+    font-size: clamp(17px, 1.55vw, 23px);
+    font-weight: 450;
+    margin-top: 1.4em;
+  }
+  #about p + p {
+    margin-top: 0.8em;
+  }
+  strong {
+    font-weight: 800;
+  }
+  .contact {
+    margin-top: 2em;
+  }
+  .contact a:first-child {
+    padding: 14px 24px;
+    background: var(--ink);
+    color: white;
+    border-radius: 30px;
+  }
+  .contact a:first-child:hover {
+    background: #a43912;
+    text-decoration: none;
+  }
+  .pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    background: #ffde6c;
+    border: 2px solid #1d3026;
+    outline: 3px solid #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 100%;
+    transition:
+      rotate 0.2s,
+      background 0.2s;
+  }
+  .pin:hover,
+  .pin:focus-visible,
+  .pin[aria-expanded="true"] {
+    background: #fff;
+    color: #143c30;
+    outline-color: #ec6325;
+  }
+  .pin[aria-expanded="true"] :global(svg) {
+    transform: rotate(45deg);
+  }
+  figcaption {
+    position: absolute;
+    bottom: 3%;
+    left: 8%;
+    right: 8%;
+    background: #ffedab;
+    color: #233023;
+    border: 2px solid;
+    border-radius: 9px;
+    padding: 16px 40px 16px 20px;
+    font-size: clamp(15px, 1.35vw, 20px);
+    line-height: 1.28;
+  }
+  figcaption b {
+    display: block;
+    font-weight: 800;
+    margin-bottom: 0.3em;
+  }
+  figcaption button {
+    position: absolute;
+    right: 3px;
+    top: 2px;
+    font-size: 27px;
+    width: 36px;
+  }
+  .strip,
+  .list,
+  footer {
+    border-top: 1px solid #b9c6b8;
+  }
+  .strip,
+  footer {
+    padding: 27px 0;
+    font-size: 16px;
+  }
+  .list {
+    padding: 8vw 0;
+    display: grid;
+    grid-template-columns: 34% 1fr;
+  }
+  .list h2 {
+    font-size: clamp(36px, 3.9vw, 56px);
+  }
+  .list a {
+    font: 700 clamp(22px, 2vw, 32px)/1.22 var(--font-display);
+    letter-spacing: -0.025em;
+  }
+  .list article + article,
+  #blog a + a {
+    border-top: 1px solid #cfd8cb;
+    padding-top: 1.6em;
+    margin-top: 1.6em;
+  }
+  .list article p {
+    margin-bottom: 8px;
+    font-size: clamp(16px, 1.4vw, 20px);
+  }
+  small,
+  time {
+    color: #4b675b;
+    font: 500 15px var(--font-body);
+    letter-spacing: 0;
+  }
+  small {
+    display: block;
+    margin-top: 10px;
+  }
+  #blog a {
+    display: grid;
+    grid-template-columns: 110px 1fr auto;
+    width: 100%;
+    font-size: clamp(19px, 1.6vw, 25px);
+    gap: 14px;
+  }
+  footer a:last-child {
+    margin-left: auto;
+  }
+  @media (max-width: 840px) {
+    #about,
+    .list {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+    #about {
+      padding-block: 6vw 10vw;
+      min-height: auto;
+    }
+    #about article,
+    figure {
+      max-width: 570px;
+      width: 100%;
+      margin: auto;
+    }
+    #about p {
+      max-width: 100%;
+      font-size: clamp(17px, 3.3vw, 21px);
+    }
+    h1 {
+      font-size: min(11.4vw, 75px);
+    }
+    figure {
+      width: 95%;
+    }
+    .contact {
+      margin-top: 1.35em;
+    }
+    .list {
+      padding: 54px 0;
+    }
+  }
+  @media (max-width: 580px) {
+    :global(body) {
+      padding: 0 5.5vw;
+    }
+    .home {
+      font-size: 17px;
+      gap: 6px;
+    }
+    .home img {
+      width: 32px;
+      height: 32px;
+    }
+    nav {
+      font-size: 15px;
+      gap: 16px;
+    }
+    nav a:last-child {
+      display: none;
+    }
+    header {
+      padding-block: 18px;
+    }
+    .strip,
+    footer {
+      font-size: clamp(12px, 3.6vw, 15px);
+      padding-block: 20px;
+      gap: 10px;
+    }
+    .contact a:first-child {
+      padding: 12px 19px;
+    }
+    .pin {
+      width: 30px;
+      height: 30px;
+    }
+    figcaption {
+      left: 0;
+      right: 0;
+      bottom: -10%;
+      padding: 11px 28px 11px 14px;
+      font-size: 14px;
+    }
+    #blog a {
+      grid-template-columns: 1fr auto;
+      gap: 6px 12px;
+    }
+    #blog time {
+      grid-column: 1/-1;
+    }
+  }
+</style>

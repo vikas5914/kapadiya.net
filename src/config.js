@@ -37,36 +37,40 @@ const skillGroups = [
 const projects = [
   {
     name: "google-photos-backup",
+    title: "Google Photos Backup",
+    story: "I wanted my photo library on my own drive.",
     description:
       "Pull a full Google Photos library down with Playwright. No official bulk export that didn't suck.",
     stars: "261",
-    proof: "32 forks",
     url: "https://github.com/vikas5914/google-photos-backup",
     tags: ["Playwright", "Node.js", "Automation"],
   },
   {
     name: "helium-drm-fixer",
+    title: "Helium DRM Fixer",
+    story: "I wanted Netflix to work in Helium.",
     description:
       "CLI that puts Widevine back into the Helium browser so Netflix and friends work.",
     stars: "82",
-    proof: "11 forks",
     url: "https://github.com/vikas5914/helium-drm-fixer",
     tags: ["TypeScript", "CLI", "Browser"],
   },
   {
     name: "astro-takumi",
+    title: "Astro Takumi",
+    story: "Every new post needed a preview image.",
     description: "OG image generation for Astro. This site runs on it.",
     stars: "32",
-    proof: "This site runs on it",
     url: "https://github.com/vikas5914/astro-takumi",
     tags: ["Astro", "OG Images", "TypeScript"],
   },
   {
     name: "sumie",
+    title: "Sumie",
+    story: "I wanted to run PHP on an iPhone.",
     description:
       "Manga reader for iOS. Built with NativePHP Mobile because I wanted PHP on a phone.",
     stars: "2",
-    proof: "Native iOS app",
     url: "https://github.com/vikas5914/sumie",
     tags: ["PHP", "NativePHP", "iOS"],
   },

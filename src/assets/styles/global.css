@@ -193,10 +193,6 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.profile-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 @media (min-width: 1024px) {
   .ledger-grid {
     grid-template-columns: minmax(0, 1fr) var(--ledger-rail);
@@ -204,10 +200,6 @@
 
   .ledger-nav-rail {
     width: calc(var(--ledger-rail) + 1px);
-  }
-
-  .profile-grid {
-    grid-template-columns: minmax(320px, 0.72fr) minmax(0, 1.28fr);
   }
 }
 
@@ -386,33 +378,11 @@ html {
 /* ============================================================
    DISPLAY TYPE
    ============================================================ */
-.hero-title {
-  font-size: clamp(2.25rem, 10vw, 6rem);
-  line-height: 0.92;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .hero-title {
-    font-size: 4.5rem;
-    line-height: 0.94;
-  }
-}
-
 .section-title {
   font-size: clamp(2.5rem, 5vw, 4.5rem);
   line-height: 0.95;
   letter-spacing: -0.03em;
   text-wrap: balance;
-}
-
-.project-name {
-  font-size: clamp(2rem, 4.5vw, 4rem);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  overflow-wrap: anywhere;
 }
 
 .skip-link:focus {
