@@ -217,6 +217,7 @@ p {
   border-radius: 5px;
   background: var(--tint);
   font: 500 0.86em var(--font-mono);
+  font-variant-ligatures: none;
   overflow-wrap: anywhere;
 }
 
@@ -234,6 +235,7 @@ p {
   padding: 0;
   background: none;
   font: inherit;
+  font-variant-ligatures: none;
   overflow-wrap: normal;
 }
 

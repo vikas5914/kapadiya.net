@@ -51,6 +51,11 @@ typography:
     fontWeight: 700
     lineHeight: 1.16
     letterSpacing: "-0.025em"
+  contentsTitle:
+    fontFamily: "Bricolage Grotesque Variable, sans-serif"
+    fontSize: "19px"
+    fontWeight: 800
+    letterSpacing: "-0.025em"
   body:
     fontFamily: "Hanken Grotesk Variable, sans-serif"
     fontSize: "17px"

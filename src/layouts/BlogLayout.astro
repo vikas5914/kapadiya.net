@@ -274,8 +274,8 @@ const olderPost = posts[currentIndex + 1];
     overflow-y: auto;
   }
   .toc h2 {
-    font-size: 22px;
-    letter-spacing: -0.03em;
+    font-size: 19px;
+    letter-spacing: -0.025em;
   }
   .toc ol {
     margin: 18px 0 0;
@@ -317,6 +317,9 @@ const olderPost = posts[currentIndex + 1];
 
   .content {
     max-width: 760px;
+  }
+  .prose :global(section > script + *) {
+    margin-top: 0;
   }
   .prose :global(.article-code-block) {
     margin: 1.7em 0;
@@ -431,7 +434,6 @@ const olderPost = posts[currentIndex + 1];
     }
     .prose :global(pre) {
       padding-inline: 16px;
-      font-size: 13.5px;
     }
     .prose :global(.article-code-toolbar) {
       padding-inline: 16px;
