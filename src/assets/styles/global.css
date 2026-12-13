@@ -1,3 +1,20 @@
+/* OpenMono 1.002, cut to Latin, arrows and box drawing. DESIGN.md has the command. */
+@font-face {
+  font-family: "OpenMono";
+  src: url("../fonts/OpenMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "OpenMono";
+  src: url("../fonts/OpenMono-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --bg: #101215;
@@ -8,7 +25,7 @@
   --line: #7d8698;
   --display: "Anybody Variable", Arial, sans-serif;
   --sans: "Spline Sans Variable", Arial, sans-serif;
-  --mono: "Spline Sans Mono Variable", monospace;
+  --mono: "OpenMono", monospace;
   --s1: 0.25rem;
   --s2: 0.5rem;
   --s3: 0.75rem;
@@ -396,7 +413,7 @@ a:hover .linkout {
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
-  font: 450 0.86em var(--mono);
+  font: 400 0.86em var(--mono);
   font-variant-ligatures: none;
 }
 
@@ -409,7 +426,7 @@ a:hover .linkout {
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
-  font: 450 14.5px / 1.65 var(--mono);
+  font: 400 14.5px / 1.65 var(--mono);
 }
 
 :where(.prose) pre code {

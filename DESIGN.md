@@ -64,9 +64,9 @@ typography:
     fontSize: "15px"
     fontWeight: 400
   code:
-    fontFamily: "Spline Sans Mono Variable, monospace"
+    fontFamily: "OpenMono, monospace"
     fontSize: "14.5px"
-    fontWeight: 450
+    fontWeight: 400
     lineHeight: 1.65
   ogHomeTitle:
     fontFamily: "Anybody"
@@ -142,7 +142,8 @@ All ratios use relative sRGB luminance, rounded to two decimals.
 
 ## 3. Type
 
-- **Anybody** is for titles and for post and project links. **Spline Sans** is for all other text, and for the post links on the homepage, so that they stay quieter than the projects. **Spline Sans Mono** is only for code.
+- **Anybody** is for titles and for post and project links. **Spline Sans** is for all other text, and for the post links on the homepage, so that they stay quieter than the projects. **OpenMono** is only for code. Ligatures are on in code blocks and off in inline code.
+- OpenMono is not on npm. `src/assets/fonts` has Regular and Italic from [openmono v1.002](https://github.com/anomalyco/openmono), cut to the characters that code needs. To make each file again: `uvx --from 'fonttools[woff]' pyftsubset OpenMono-Regular.woff2 --unicodes='U+0020-007E,U+00A0-00FF,U+2010-2015,U+2018-201E,U+2022,U+2026,U+20AC,U+2122,U+2190-2193,U+2212,U+2500-257F,U+2713,U+2717' --layout-features='*' --name-IDs='*' --flavor=woff2`.
 - Use sentence case. Do not use uppercase labels.
 - Titles use weight 600 and tight spacing. The hero is `clamp(44px, 6.65vw, 96px)` at line height 1.05. On phones the homepage hero is `clamp(40px, 13vw, 80px)`. Article titles are smaller, because they are longer.
 - Keep long text near 65 to 75 characters wide.
