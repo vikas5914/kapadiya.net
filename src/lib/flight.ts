@@ -133,8 +133,15 @@ function drawBird({ ctx, palette, project }: View, frame: number, offset: number
   return box;
 }
 
+const [WIDTH, HEIGHT] = [1.75, 1.2];
+
+/** The corners of the first and the last visible frame. Everything else is between them. */
+export const corners = [0.2 - BEHIND, AHEAD - 0.1].flatMap((offset) =>
+  [-1, 1].flatMap((x) => [-1, 1].map((y) => place([x * WIDTH, y * HEIGHT, 0], offset))),
+);
+
 function frameOutline(project: View["project"], offset: number) {
-  const [w, h, r] = [1.75, 1.2, 0.16];
+  const [w, h, r] = [WIDTH, HEIGHT, 0.16];
   const points: Projected[] = [];
   for (const [cx, cy, from] of [
     [w - r, h - r, 0],
@@ -172,6 +179,30 @@ function viewfinder({ ctx, palette }: View, [left, top, right, bottom]: Box) {
   ctx.stroke();
 }
 
+let layer: CanvasRenderingContext2D | null | undefined;
+
+/** Draws a see-through bird in one piece, so that the far side does not show through the paper. */
+function fadeBird(view: View, frame: number, offset: number, strength: number, alpha: number) {
+  const { ctx } = view;
+  const { width, height } = ctx.canvas;
+  layer ??= document.createElement("canvas").getContext("2d");
+  if (!layer) return;
+  if (layer.canvas.width !== width || layer.canvas.height !== height) {
+    layer.canvas.width = width;
+    layer.canvas.height = height;
+  }
+  layer.resetTransform();
+  layer.clearRect(0, 0, width, height);
+  layer.setTransform(ctx.getTransform());
+  layer.lineJoin = "round";
+  drawBird({ ...view, ctx: layer }, frame, offset, strength);
+  ctx.save();
+  ctx.resetTransform();
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(layer.canvas, 0, 0);
+  ctx.restore();
+}
+
 /** Progress goes from 0 to 1. Both ends look the same, so the loop has no visible start. */
 export function drawFlight(view: View, progress: number) {
   const { ctx, palette, project } = view;
@@ -186,10 +217,10 @@ export function drawFlight(view: View, progress: number) {
     const shown = smooth((offset + BEHIND) / 1.6) * smooth((AHEAD - offset) / 0.7);
     const near = 1 - clamp(Math.abs(offset) * 1.6);
     const kept = smooth((-offset - 0.35) / 0.5);
-    if (kept > 0.01) {
-      ctx.globalAlpha = kept * shown;
-      drawBird(view, frame, offset, 0.46 + offset * 0.05);
-    }
+    const alpha = kept * shown;
+    const strength = 0.46 + offset * 0.05;
+    if (alpha > 0.99) drawBird(view, frame, offset, strength);
+    else if (alpha > 0.01) fadeBird(view, frame, offset, strength, alpha);
     ctx.globalAlpha = (0.4 + 0.6 * near) * shown;
     ctx.strokeStyle = palette.text;
     ctx.lineWidth = 2.4 + 1.8 * near;

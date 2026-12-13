@@ -78,7 +78,7 @@
     "dos": [
       "Do write in the first person, short and plain.",
       "Do separate sections with space and surface bands.",
-      "Do stop all motion under prefers-reduced-motion."
+      "Do stop all motion under prefers-reduced-motion, unless the visitor presses play."
     ],
     "donts": [
       "Don't put content in cards.",

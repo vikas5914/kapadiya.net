@@ -160,7 +160,7 @@ All ratios use relative sRGB luminance, rounded to two decimals.
 - **Action:** a solid lavender button with dark text. Use it for the GitHub link in the header and for the way home on the 404 page.
 - **Note:** a surface panel with no border and a 4px radius. Article tips use it.
 - **Code block:** light text on surface with a 4px radius, the language name and a Copy button.
-- **Loop:** a folded paper bird flies through frame after frame, and each frame keeps one pose of its wings. One loop takes 12 seconds and has no visible start. It plays on its own, stops when it is off the screen, and has a pause button. A visitor can drag it to turn it. Under `prefers-reduced-motion` it starts as a still picture.
+- **Loop:** a folded paper bird flies through frame after frame, and each frame keeps one pose of its wings. One loop takes 12 seconds and has no visible start. It plays on its own, stops when it is off the screen, and has a pause button. A visitor can drag it to turn it. This is a pointer extra and shows no new content, so it has no keyboard control. Under `prefers-reduced-motion` it starts as a still picture.
 
 ## 6. Rules
 
