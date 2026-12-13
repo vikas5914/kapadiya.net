@@ -62,11 +62,12 @@ import still from "../assets/images/flight.webp";
         return [(x * cy + z * sy) * scale, (ahead * sp - y * cp) * scale, depth];
       };
       // Center the drawing and make it fit, so the canvas edge never cuts a frame.
+      // The extra height is for wings that reach above the far frame.
       const points = corners.map(project);
       const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
       const [left, right] = [Math.min(...xs), Math.max(...xs)];
       const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
-      const fit = Math.min(1, (WIDTH - 8) / (right - left), (HEIGHT - 8) / (bottom - top));
+      const fit = Math.min(1, (WIDTH - 8) / (right - left), (HEIGHT - 90) / (bottom - top));
       const scale = (canvas.width / WIDTH) * fit;
       ctx.resetTransform();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -123,9 +124,11 @@ import still from "../assets/images/flight.webp";
     });
     canvas.addEventListener("pointermove", (event) => {
       if (event.pointerId !== drag?.id) return;
+      // A finger that moves up or down scrolls the page, so it must not tilt the drawing.
+      const tilt = event.pointerType === "touch" ? 0 : event.clientY - drag.y;
       turn = {
         yaw: clamp(drag.yaw + (event.clientX - drag.x) / 260, -0.7, 0.7),
-        pitch: clamp(drag.pitch + (event.clientY - drag.y) / 320, -0.4, 0.4),
+        pitch: clamp(drag.pitch + tilt / 320, -0.4, 0.4),
       };
       start();
     });
@@ -156,7 +159,7 @@ import still from "../assets/images/flight.webp";
     width: 100%;
     height: auto;
     cursor: grab;
-    touch-action: pan-y;
+    touch-action: pan-y pinch-zoom;
     -webkit-user-select: none;
     user-select: none;
   }

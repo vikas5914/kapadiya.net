@@ -135,7 +135,7 @@ function drawBird({ ctx, palette, project }: View, frame: number, offset: number
 
 const [WIDTH, HEIGHT] = [1.75, 1.2];
 
-/** The corners of the first and the last visible frame. Everything else is between them. */
+/** The corners of the first and the last visible frame. All other frames are between them. */
 export const corners = [0.2 - BEHIND, AHEAD - 0.1].flatMap((offset) =>
   [-1, 1].flatMap((x) => [-1, 1].map((y) => place([x * WIDTH, y * HEIGHT, 0], offset))),
 );
