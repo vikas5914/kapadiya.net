@@ -1,5 +1,6 @@
 ---
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Pause, Play } from "lucide-react";
+import still from "../assets/images/flight.webp";
 ---
 
 <figure class="frame-loop">
@@ -7,224 +8,185 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
     width="1440"
     height="1200"
     role="img"
-    aria-label="A three-dimensional loop of thin silver frames. Use the frame slider to turn the loop."
+    aria-label="A folded paper bird flies through frame after frame. Each frame keeps one pose of its wings as it moves away."
   ></canvas>
-  <figcaption>
-    <label for="frame">Frame <output for="frame" id="number" aria-live="off">18</output> / 60</label>
-    <button type="button" aria-label="Previous frame">
-      <ChevronLeft size={20} strokeWidth={1.75} />
-    </button>
-    <input type="range" id="frame" min="1" max="60" value="18" />
-    <button type="button" aria-label="Next frame">
-      <ChevronRight size={20} strokeWidth={1.75} />
-    </button>
-  </figcaption>
+  <noscript><img src={still.src} width="1440" height="1200" alt="" /></noscript>
+  <button type="button" aria-label="Play animation">
+    <Play className="play" size={18} strokeWidth={1.75} aria-hidden="true" />
+    <Pause className="pause" size={18} strokeWidth={1.75} aria-hidden="true" />
+  </button>
 </figure>
 
 <script>
+  import { clamp, drawFlight, type View } from "../lib/flight";
+
   const root = document.querySelector<HTMLElement>(".frame-loop");
-  const canvas = root?.querySelector<HTMLCanvasElement>("canvas");
-  const slider = root?.querySelector<HTMLInputElement>("#frame");
-  const number = root?.querySelector<HTMLOutputElement>("#number");
-  const [previous, next] = root?.querySelectorAll<HTMLButtonElement>("figcaption button") ?? [];
-  const { sin, cos, PI, hypot } = Math;
-  const tau = 2 * PI;
-  const palette = getComputedStyle(document.body);
-  const context = canvas?.getContext("2d");
+  const canvas = root?.querySelector("canvas");
+  const button = root?.querySelector("button");
+  const ctx = canvas?.getContext("2d");
 
-  if (canvas && context && slider && number) {
-    const width = 1440;
-    const height = 1200;
-    const outline = new Path2D();
-    outline.roundRect(-0.84, -0.55, 1.68, 1.1, 0.14);
+  if (root && canvas && button && ctx) {
+    const WIDTH = 1440;
+    const HEIGHT = 1200;
+    const DISTANCE = 13;
+    const UNIT = 205;
+    const SECONDS = 12;
+    const STILL = 0.65;
+    const camera = { yaw: -0.04, pitch: 0.2, sway: 0.14 };
+    const styles = getComputedStyle(document.body);
+    const color = (name: string) => styles.getPropertyValue(name).trim();
+    const palette = { bg: color("--bg"), text: color("--text"), accent: color("--accent") };
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-    function point(t: number) {
-      return [sin(t) + 2 * sin(2 * t), cos(t) - 2 * cos(2 * t), 1.25 * sin(3 * t)] as const;
-    }
-
-    function project([x, y, z]: readonly [number, number, number], angle: number) {
-      const a = x * cos(angle) - z * sin(angle);
-      const b = x * sin(angle) + z * cos(angle);
-      const pitch = 0.32;
-      const roll = -0.4;
-      const h = y * cos(pitch) - b * sin(pitch);
-      return [
-        a * cos(roll) - h * sin(roll),
-        a * sin(roll) + h * cos(roll),
-        b * cos(pitch) + y * sin(pitch),
-      ] as const;
-    }
-
-    function section(t: number, angle: number) {
-      const center = point(t);
-      const [dx, dy, dz] = point(t + 0.001).map((n, axis) => n - center[axis]);
-      const span = hypot(dx, dy);
-      const length = hypot(span, dz);
-      const [x, y, depth] = project(center, angle);
-      const [a, b] = project([-dy / span, dx / span, 0], angle);
-      const [c, d] = project(
-        [-dx * dz / span / length, -dy * dz / span / length, span / length],
-        angle,
-      );
-      const shape = new Path2D();
-      const transform = new DOMMatrix([a, b, c, d, x, y]).rotate((t * 180) / PI);
-      shape.addPath(outline, transform);
-      return { shape, depth };
-    }
-
-    const fitCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const target = Math.round(canvas.clientWidth * dpr);
-      if (target > 0 && canvas.width !== target) {
-        canvas.width = target;
-        canvas.height = Math.round((target * height) / width);
-      }
-    };
+    let progress = reduced.matches ? STILL : 0;
+    let playing = false;
+    let visible = true;
+    let turn = { yaw: 0, pitch: 0 };
+    let drag: { x: number; y: number; yaw: number; pitch: number } | undefined;
+    let last = 0;
+    let request = 0;
 
     const draw = () => {
-      fitCanvas();
-      const frame = slider.valueAsNumber;
-      number.textContent = String(frame).padStart(2, "0");
-      slider.setAttribute("aria-valuetext", `Frame ${frame} of 60`);
-      const angle = (tau * (frame - 18)) / 60 + 0.39;
-      const slices = Array.from({ length: 220 }, (_, i) => section((tau * i) / 220, angle));
-      slices.sort((a, b) => a.depth - b.depth);
-      const scale = canvas.width / width;
-      context.setTransform(1, 0, 0, 1, 0, 0);
-      context.clearRect(0, 0, canvas.width, canvas.height);
-      context.translate(canvas.width / 2, canvas.height / 2);
-      context.scale(150 * scale, 150 * scale);
-      context.fillStyle = palette.getPropertyValue("--bg");
-      context.strokeStyle = palette.getPropertyValue("--text");
-      context.lineWidth = 0.021;
-      for (const { shape, depth } of slices) {
-        context.fill(shape);
-        context.globalAlpha = 0.66 + depth * 0.11;
-        context.stroke(shape);
-        context.globalAlpha = 1;
+      const width = Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 2));
+      if (width > 0 && canvas.width !== width) {
+        canvas.width = width;
+        canvas.height = Math.round((width * HEIGHT) / WIDTH);
       }
+      const yaw = camera.yaw + turn.yaw + camera.sway * Math.sin(progress * Math.PI * 2);
+      const pitch = camera.pitch + turn.pitch;
+      const [sy, cy, sp, cp] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch)];
+      const project: View["project"] = ([x, y, z]) => {
+        const ahead = z * cy - x * sy;
+        const depth = y * sp + ahead * cp;
+        const scale = (UNIT * DISTANCE) / (DISTANCE - depth);
+        return [(x * cy + z * sy) * scale, (ahead * sp - y * cp) * scale, depth];
+      };
+      const scale = canvas.width / WIDTH;
+      ctx.setTransform(scale, 0, 0, scale, canvas.width / 2, canvas.height / 2);
+      ctx.clearRect(-WIDTH / 2, -HEIGHT / 2, WIDTH, HEIGHT);
+      drawFlight({ ctx, palette, project }, progress);
     };
 
-    let scheduled = false;
-    const schedule = () => {
-      if (scheduled) return;
-      scheduled = true;
-      requestAnimationFrame(() => {
-        scheduled = false;
-        draw();
-      });
+    const run = () => {
+      if (!request && visible) request = requestAnimationFrame(tick);
+    };
+    const start = () => {
+      if (!request) last = performance.now();
+      run();
     };
 
-    const step = (by: number) => {
-      slider.value = String(((slider.valueAsNumber + by + 59) % 60) + 1);
-      number.ariaLive = "polite";
-      schedule();
+    const tick = (now: number) => {
+      request = 0;
+      const elapsed = clamp((now - last) / 1000, 0, 0.05);
+      last = now;
+      if (playing) progress = (progress + elapsed / SECONDS) % 1;
+      // After a drag, the camera goes back to its own path.
+      const returning = !drag && Math.abs(turn.yaw) + Math.abs(turn.pitch) > 0.001;
+      if (returning) {
+        const keep = reduced.matches ? 0 : Math.exp(-elapsed * 3);
+        turn = { yaw: turn.yaw * keep, pitch: turn.pitch * keep };
+      }
+      draw();
+      if (playing || returning) run();
     };
 
-    previous?.addEventListener("click", () => step(-1));
-    next?.addEventListener("click", () => step(1));
-    slider.addEventListener("input", () => {
-      // The slider announces its own value.
-      number.ariaLive = "off";
-      schedule();
+    const setPlaying = (value: boolean) => {
+      playing = value;
+      button.setAttribute("aria-label", value ? "Pause animation" : "Play animation");
+      root.classList.toggle("playing", value);
+      if (value) start();
+    };
+    button.addEventListener("click", () => setPlaying(!playing));
+    reduced.addEventListener("change", () => {
+      if (reduced.matches) setPlaying(false);
     });
-    addEventListener("resize", schedule);
+
+    canvas.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      drag = { x: event.clientX, y: event.clientY, ...turn };
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener("pointermove", (event) => {
+      if (!drag) return;
+      turn = {
+        yaw: clamp(drag.yaw + (event.clientX - drag.x) / 260, -0.9, 0.9),
+        pitch: clamp(drag.pitch + (event.clientY - drag.y) / 320, -0.5, 0.5),
+      };
+      start();
+    });
+    for (const type of ["pointerup", "pointercancel"] as const) {
+      canvas.addEventListener(type, () => {
+        drag = undefined;
+        start();
+      });
+    }
+
+    new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
+      if (visible) start();
+    }).observe(canvas);
+    addEventListener("resize", start);
+
     draw();
-    root?.classList.add("ready");
+    setPlaying(!reduced.matches);
+    root.classList.add("ready");
   }
 </script>
 
 <style>
+  .frame-loop {
+    position: relative;
+  }
   .frame-loop canvas {
     width: 100%;
     height: auto;
+    cursor: grab;
+    touch-action: pan-y;
   }
-  .frame-loop:not(.ready) figcaption {
-    visibility: hidden;
+  .frame-loop canvas:active {
+    cursor: grabbing;
   }
-  .frame-loop figcaption {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: min(100%, 29rem);
-    margin: var(--s5) auto 0;
-    font-size: var(--caption);
-    font-variant-numeric: tabular-nums;
+  .frame-loop img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: auto;
   }
-  .frame-loop figcaption label {
-    margin-right: var(--s3);
-    white-space: nowrap;
-  }
-  .frame-loop figcaption button {
+  .frame-loop button {
+    position: absolute;
+    right: 0;
+    bottom: 0;
     min-width: var(--target);
     min-height: var(--target);
     border-radius: var(--radius);
+    color: var(--text-muted);
   }
-  .frame-loop figcaption button:hover {
-    background: var(--text);
-    color: var(--bg);
+  .frame-loop:not(.ready) button {
+    visibility: hidden;
   }
-  .frame-loop input {
-    --knob: var(--text);
-    --track: var(--text-muted);
-    flex: 1;
-    width: 100%;
-    min-height: var(--target);
-    appearance: none;
-    background: transparent;
-    cursor: pointer;
+  .frame-loop button:hover {
+    background: var(--surface);
+    color: var(--text);
   }
-  .frame-loop input:hover,
-  .frame-loop input:active {
-    --knob: var(--accent);
+  .frame-loop:not(.playing) .pause,
+  .frame-loop.playing .play {
+    display: none;
   }
+  /* The drawing is made for the dark page, so it keeps its own background. */
   @media (forced-colors: active) {
-    .frame-loop input,
-    .frame-loop input:hover,
-    .frame-loop input:active {
-      --knob: CanvasText;
-      --track: CanvasText;
+    .frame-loop canvas {
+      forced-color-adjust: none;
+      background: var(--bg);
     }
-  }
-  .frame-loop input::-webkit-slider-runnable-track {
-    height: 2px;
-    background: var(--track);
-  }
-  .frame-loop input::-moz-range-track {
-    height: 2px;
-    background: var(--track);
-  }
-  .frame-loop input::-webkit-slider-thumb {
-    margin-top: -11px;
-    width: var(--s3);
-    height: var(--s5);
-    appearance: none;
-    background: var(--knob);
-  }
-  .frame-loop input::-moz-range-thumb {
-    width: var(--s3);
-    height: var(--s5);
-    border: 0;
-    border-radius: 0;
-    background: var(--knob);
+    .frame-loop button {
+      background: Canvas;
+      color: CanvasText;
+    }
   }
   @media (max-width: 46rem) {
     .frame-loop {
       max-width: 28rem;
       margin-inline: auto;
-    }
-    .frame-loop figcaption {
-      margin-top: var(--s2);
-    }
-  }
-  @media (max-width: 18rem) {
-    .frame-loop figcaption {
-      flex-wrap: wrap;
-    }
-    .frame-loop figcaption label {
-      width: 100%;
-      margin-right: 0;
-      text-align: center;
     }
   }
 </style>

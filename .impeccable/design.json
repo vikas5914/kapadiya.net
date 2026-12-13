@@ -24,7 +24,7 @@
     "shadows": [],
     "motion": [
       { "name": "state", "value": "180ms cubic-bezier(.17,.7,.2,1)", "purpose": "Hover and open states. Opacity and transform only." },
-      { "name": "frame-loop", "value": "input only", "purpose": "Homepage loop steps through 60 frames on slider or button input. It never animates on its own." }
+      { "name": "frame-loop", "value": "12s linear infinite", "purpose": "Homepage loop: a paper bird flies through frames. It has a pause button, stops off screen, and starts as a still picture under prefers-reduced-motion." }
     ],
     "breakpoints": [
       { "name": "small", "value": "368px" },
