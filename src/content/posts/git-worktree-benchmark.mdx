@@ -1,0 +1,108 @@
+---
+title: "A Git Worktree in Half a Second, Dependencies Included"
+seoTitle: "Git worktree benchmark with pnpm, clove, Rift and Lane"
+description: "I timed Git, clove, Rift and Lane on two pnpm monorepos. With its image ready, clove took half a second. The others took 14 to 38 seconds."
+date: "2026-12-14"
+readTime: "4 min"
+category: "Developer Tools"
+tags: ["Git", "Worktrees", "Agents", "pnpm", "macOS"]
+featured: false
+draft: true
+slug: "git-worktree-benchmark"
+excerpt: "I already had all the dependencies installed in my checkout. How much time could I save by giving each agent a copy of them?"
+---
+
+I run a lot of coding agents in parallel. Each gets its own worktree. `git worktree add` is fast. It’s the `pnpm install` right after it that takes a while.
+
+I already have the same dependencies installed in my checkout. How much faster would it be to give each agent a copy?
+
+On a frontend monorepo, `git worktree add` followed by `pnpm install` took **34.9 seconds** on average, even with a warm pnpm store. With [clove](https://clove.fast) it took **0.5 seconds** to get a worktree with the dependencies already there. On a backend monorepo, the same comparison was 25.2 seconds vs. 0.4.
+
+If I only needed one worktree, I’d have waited longer with clove. Building the first disk image took **46 seconds** for the frontend and **32 seconds** for the backend. The next agent gets to reuse it.
+
+## Time to a usable worktree
+
+I timed each tool from the start of the checkout until the dependencies were in place. I averaged three runs per repo. For clove I started with the image already built.
+
+<WorktreeChart />
+
+| Method | Backend | Frontend |
+| --- | --- | --- |
+| clove | 0.4 s | 0.5 s |
+| Rift `--copy-all` | 14.4 s | 17.0 s |
+| Lane | 21.9 s | 23.6 s |
+| Rift + install | 24.0 s | 38.4 s |
+| Git + install | 25.2 s | 34.9 s |
+
+Rift let me try it both ways. Copying the frontend with `node_modules` took 17.0 seconds. Leaving it out and running `pnpm install` took 38.4.
+
+I’d call default Rift and Git about even. Rift’s three frontend runs took 33.45, **44.95** and 36.91 seconds. That one slow run pulled the average up.
+
+Removing a worktree took 1.2 to 1.4 seconds with clove and 16 to 26 seconds with the others.
+
+{/* TODO(vikas): Confirm what "remove" measured. The clove README says a removed clone goes to a trash for a day. The Rift README says `rift remove` moves a workspace to trash and `rift gc` deletes it. Say here if the times include the real delete. */}
+
+## What gets copied?
+
+[Git](https://git-scm.com/docs/git-worktree) checks out the tracked files. Both repos ignore `node_modules`, so each new worktree needs an install.
+
+[Lane](https://github.com/lukeed/lane) 0.2.0 creates a Git worktree inside the repo, under `.lane/trees/`. On APFS it also clones ignored files, including `node_modules`.
+
+[Rift](https://github.com/anomalyco/rift) 0.0.13 uses copy-on-write to clone the workspace. You get a separate repo with a detached `HEAD`. It won’t show up in `git worktree list` in the original repo. Rift skips `node_modules` by default and includes it with `--copy-all`.
+
+[clove](https://github.com/pierre-borckmans/clove) 0.1.33 puts a worktree with the dependencies installed in a disk image. On my Mac it clones that image, mounts the copy and registers it as a Git worktree. The image needs a refresh when dependencies change.
+
+Both Rift and clove use copy-on-write. So why did one take 17 seconds on the frontend and the other half a second?
+
+My guess is the number of files. Even when APFS shares the contents of a file, the new directory still needs an entry for it. Multiply that by every file in `node_modules`. With clove, all those entries are already inside the one file APFS clones. I didn’t profile this.
+
+## How much disk did each copy use?
+
+`du` showed 2 GiB or more for a plain worktree. I checked how much free space I actually lost. Usually it was around **400 to 500 MiB**. That’s because pnpm already shares package files on APFS.
+
+Here’s the drop in free space in MiB for each run.
+
+| Method | Backend | Frontend |
+| --- | --- | --- |
+| clove | 12, 11, 9 | 25, 10, 10 |
+| Rift (all files) | 75, 104, 82 | 102, 102, 85 |
+| Lane | 323, 532, 460 | 335, 355, 336 |
+| Rift + install | 124, 105, 125 | 115, 17, 110 |
+| Git + install | 480, 496, 493 | 1019, 389, 378 |
+
+Other programs were using the same disk. The 1019 MiB for Git and 17 MiB for Rift on the frontend are probably noise.
+
+## How I tested
+
+I had a coding agent run the benchmark on 14 December 2026. Both repos are private TypeScript monorepos using pnpm, with about 15,000 tracked files each.
+
+- Apple M4 Pro, 14 cores, 24 GB of memory, macOS 27.3, APFS
+- Git 2.54.0, Node 24, pnpm 11 with a warm store
+
+Each tool started from the same clean checkout of each repo, at the same commit, with dependencies installed. Neither checkout had build caches. If yours has large caches, Lane and Rift with `--copy-all` can take longer.
+
+The agent ran each method three times per repo, changing the order each round. After every run it checked that the commit was right and the dependencies were there, then removed the worktree before starting the next run. In the first round it also ran the typecheck and got the same result with every tool.
+
+Here are the individual times in seconds.
+
+| Method | Backend | Frontend |
+| --- | --- | --- |
+| clove | 0.45, 0.42, 0.38 | 0.59, 0.45, 0.41 |
+| Rift (all files) | 13.26, 16.18, 13.66 | 15.53, 18.02, 17.49 |
+| Lane | 19.89, 24.14, 21.78 | 21.96, 24.11, 24.83 |
+| Rift + install | 23.12, 23.85, 25.04 | 33.45, 44.95, 36.91 |
+| Git + install | 24.11, 25.45, 26.10 | 33.81, 33.70, 37.06 |
+
+That’s three runs on one Mac. Linux or a different package manager could give you different results.
+
+## The install came back at commit time
+
+I’ve used clove for about two weeks now, across roughly 100 worktrees. The benchmark ended too early to catch a problem I kept running into.
+
+In at least 12 agent sessions, pnpm’s dependency check failed inside a clone and pnpm tried to reinstall. Most of the time that stopped the commit hook. I suspect pnpm expected a different store path inside the clone.
+
+One workaround was to skip that check by setting `pnpm_config_verify_deps_before_run=false`. That didn’t always help. The other was to run `pnpm install` again.
+
+You might never hit this on your setup. On mine, an agent could get a worktree in half a second, finish the change, then wait for the very install I’d skipped at the start.
+
+{/* TODO(vikas): Add your verdict in one or two sentences. Do you keep clove as the default for your agents in spite of the pnpm problem? */}

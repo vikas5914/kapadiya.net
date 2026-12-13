@@ -1,13 +1,15 @@
 ---
-import { type CollectionEntry, getCollection, render } from "astro:content";
+import { type CollectionEntry, render } from "astro:content";
 import BlogLayout from "../../layouts/BlogLayout.astro";
 import { metaData } from "../../config";
+import { getPosts } from "../../lib/agentContent";
 
 import CustomLink from "@components/mdx/CustomLink.astro";
 import FeaturedImage from "@components/mdx/FeaturedImage.astro";
 import Image from "@components/mdx/Image.astro";
 import ProTip from "@components/mdx/ProTip.astro";
 import Tweet from "@components/mdx/Tweet.astro";
+import WorktreeChart from "@components/mdx/WorktreeChart.astro";
 import YouTube from "@components/mdx/YouTube.astro";
 import { getImagePath } from "astro-takumi";
 
@@ -21,7 +23,7 @@ if (slug === undefined) {
 }
 
 export async function getStaticPaths() {
-  const posts = await getCollection("posts");
+  const posts = await getPosts();
   return posts.map((post) => ({
     params: { slug: post.data.slug },
     props: post,
@@ -122,6 +124,7 @@ const { Content, headings } = await render(post);
         Image,
         ProTip,
         Tweet,
+        WorktreeChart,
         YouTube,
         a: CustomLink,
       }}

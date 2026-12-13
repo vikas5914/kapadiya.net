@@ -40,7 +40,9 @@ export function serializePost(post: Post) {
 }
 
 export async function getPosts() {
-  return sortPosts(await getCollection("posts"));
+  return sortPosts(
+    await getCollection("posts", ({ data }) => import.meta.env.DEV || !data.draft)
+  );
 }
 
 /** Two or three posts: the third is left out when it shares no tag or category. */
@@ -207,6 +209,8 @@ export function jsonResponse(value: unknown) {
 
 export function toAgentMarkdown(body: string) {
   return body
+    .replace(/<WorktreeChart\s*\/>/g, "")
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
     .replace(
       /<Tweet\s+id="([^"]+)"\s*\/>/g,
       "[View the referenced post on X](https://x.com/i/web/status/$1)"
