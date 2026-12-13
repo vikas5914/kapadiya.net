@@ -16,7 +16,8 @@ const { id } = Astro.props;
   div {
     margin: 1.7em 0;
     overflow: hidden;
-    border-radius: 9px;
+    border-radius: var(--radius);
+    background: var(--surface);
   }
   div :global(lite-youtube) {
     max-width: none;

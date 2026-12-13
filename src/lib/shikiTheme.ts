@@ -1,39 +1,39 @@
 import type { ThemeRegistrationRaw } from "shiki";
 
-/** Desk syntax palette: light text on the site's ink green. */
-export const deskShikiTheme: ThemeRegistrationRaw = {
-  name: "kapadiya-desk",
+/** Frames syntax palette: light text on the site surface color. */
+export const framesShikiTheme: ThemeRegistrationRaw = {
+  name: "kapadiya-frames",
   type: "dark",
   colors: {
-    "editor.background": "#133a35",
-    "editor.foreground": "#f4f1e4",
+    "editor.background": "#1b1e23",
+    "editor.foreground": "#f3f5fa",
   },
   settings: [
     {
       settings: {
-        background: "#133a35",
-        foreground: "#f4f1e4",
+        background: "#1b1e23",
+        foreground: "#f3f5fa",
       },
     },
     {
       scope: ["comment", "punctuation.definition.comment"],
-      settings: { foreground: "#a9c2b7", fontStyle: "italic" },
+      settings: { foreground: "#9aa3b2", fontStyle: "italic" },
     },
     {
       scope: ["string", "string.quoted", "string.template"],
-      settings: { foreground: "#bfe29a" },
+      settings: { foreground: "#9fd8c9" },
     },
     {
       scope: ["constant.numeric", "constant.language", "constant.character"],
-      settings: { foreground: "#ffde6c" },
+      settings: { foreground: "#c6bbfa" },
     },
     {
       scope: ["keyword", "storage", "storage.type", "storage.modifier"],
-      settings: { foreground: "#ffa07a" },
+      settings: { foreground: "#a5c8ff" },
     },
     {
       scope: ["entity.name.function", "support.function", "meta.function-call"],
-      settings: { foreground: "#8fdde0" },
+      settings: { foreground: "#8fe3e0" },
     },
     {
       scope: ["entity.name.type", "entity.name.class", "support.type", "support.class"],
@@ -41,11 +41,11 @@ export const deskShikiTheme: ThemeRegistrationRaw = {
     },
     {
       scope: ["variable.parameter", "meta.parameters variable"],
-      settings: { foreground: "#f5b8d2" },
+      settings: { foreground: "#d9b8ec" },
     },
     {
       scope: ["variable", "variable.other", "identifier"],
-      settings: { foreground: "#f4f1e4" },
+      settings: { foreground: "#f3f5fa" },
     },
     {
       scope: [
@@ -53,15 +53,15 @@ export const deskShikiTheme: ThemeRegistrationRaw = {
         "support.type.property-name",
         "meta.object-literal.key",
       ],
-      settings: { foreground: "#ffc68a" },
+      settings: { foreground: "#a8dcb5" },
     },
     {
       scope: ["punctuation", "meta.brace", "meta.delimiter"],
-      settings: { foreground: "#c6d4ca" },
+      settings: { foreground: "#adb5c3" },
     },
     {
       scope: ["invalid", "invalid.illegal"],
-      settings: { foreground: "#133a35", background: "#ffa07a" },
+      settings: { foreground: "#101215", background: "#c6bbfa" },
     },
   ],
 };

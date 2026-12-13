@@ -1,0 +1,212 @@
+---
+import { Pause, Play } from "lucide-react";
+import still from "../assets/images/flight.webp";
+---
+
+<figure class="frame-loop">
+  <canvas
+    width="1440"
+    height="1200"
+    role="img"
+    aria-label="A folded paper bird flies through frame after frame. Each frame keeps one pose of its wings as it moves away."
+  ></canvas>
+  <noscript><img src={still.src} width="1440" height="1200" alt="" /></noscript>
+  <button type="button" aria-label="Play animation">
+    <Play className="play" size={18} strokeWidth={1.75} aria-hidden="true" />
+    <Pause className="pause" size={18} strokeWidth={1.75} aria-hidden="true" />
+  </button>
+</figure>
+
+<script>
+  import { clamp, corners, drawFlight, type View } from "../lib/flight";
+
+  const root = document.querySelector<HTMLElement>(".frame-loop");
+  const canvas = root?.querySelector("canvas");
+  const button = root?.querySelector("button");
+  const ctx = canvas?.getContext("2d");
+
+  if (root && canvas && button && ctx) {
+    const WIDTH = 1440;
+    const HEIGHT = 1200;
+    const DISTANCE = 13;
+    const UNIT = 205;
+    const SECONDS = 12;
+    const STILL = 0.65;
+    const camera = { yaw: -0.04, pitch: 0.2, sway: 0.14 };
+    const styles = getComputedStyle(document.body);
+    const color = (name: string) => styles.getPropertyValue(name).trim();
+    const palette = { bg: color("--bg"), text: color("--text"), accent: color("--accent") };
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+    let progress = reduced.matches ? STILL : 0;
+    let playing = false;
+    let visible = true;
+    let turn = { yaw: 0, pitch: 0 };
+    let drag: { id: number; x: number; y: number; yaw: number; pitch: number } | undefined;
+    let last = 0;
+    let request = 0;
+
+    const draw = () => {
+      const width = Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 2));
+      if (width > 0 && canvas.width !== width) {
+        canvas.width = width;
+        canvas.height = Math.round((width * HEIGHT) / WIDTH);
+      }
+      const yaw = camera.yaw + turn.yaw + camera.sway * Math.sin(progress * Math.PI * 2);
+      const pitch = camera.pitch + turn.pitch;
+      const [sy, cy, sp, cp] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch)];
+      const project: View["project"] = ([x, y, z]) => {
+        const ahead = z * cy - x * sy;
+        const depth = y * sp + ahead * cp;
+        const scale = (UNIT * DISTANCE) / (DISTANCE - depth);
+        return [(x * cy + z * sy) * scale, (ahead * sp - y * cp) * scale, depth];
+      };
+      // Center the drawing and make it fit, so the canvas edge never cuts a frame.
+      // The extra height is for wings that reach above the far frame.
+      const points = corners.map(project);
+      const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
+      const [left, right] = [Math.min(...xs), Math.max(...xs)];
+      const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+      const fit = Math.min(1, (WIDTH - 8) / (right - left), (HEIGHT - 90) / (bottom - top));
+      const scale = (canvas.width / WIDTH) * fit;
+      ctx.resetTransform();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(
+        scale,
+        0,
+        0,
+        scale,
+        canvas.width / 2 - ((left + right) / 2) * scale,
+        canvas.height / 2 - ((top + bottom) / 2) * scale,
+      );
+      drawFlight({ ctx, palette, project }, progress);
+    };
+
+    const run = () => {
+      if (!request && visible) request = requestAnimationFrame(tick);
+    };
+    const start = () => {
+      if (!request) last = performance.now();
+      run();
+    };
+
+    const tick = (now: number) => {
+      request = 0;
+      const elapsed = clamp((now - last) / 1000, 0, 0.05);
+      last = now;
+      if (playing) progress = (progress + elapsed / SECONDS) % 1;
+      // After a drag, the camera goes back to its own path.
+      const returning = !drag && Math.abs(turn.yaw) + Math.abs(turn.pitch) > 0.001;
+      if (returning) {
+        const keep = reduced.matches ? 0 : Math.exp(-elapsed * 3);
+        turn = { yaw: turn.yaw * keep, pitch: turn.pitch * keep };
+      }
+      draw();
+      if (playing || returning) run();
+    };
+
+    const setPlaying = (value: boolean) => {
+      playing = value;
+      button.setAttribute("aria-label", value ? "Pause animation" : "Play animation");
+      root.classList.toggle("playing", value);
+      if (value) start();
+    };
+    button.addEventListener("click", () => setPlaying(!playing));
+    reduced.addEventListener("change", () => {
+      if (reduced.matches) setPlaying(false);
+    });
+
+    canvas.addEventListener("pointerdown", (event) => {
+      // On a Mac, a click with the control key opens the context menu.
+      if (drag || event.button !== 0 || event.ctrlKey) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, ...turn };
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== drag?.id) return;
+      // A finger that moves up or down scrolls the page, so it must not tilt the drawing.
+      const tilt = event.pointerType === "touch" ? 0 : event.clientY - drag.y;
+      turn = {
+        yaw: clamp(drag.yaw + (event.clientX - drag.x) / 260, -0.7, 0.7),
+        pitch: clamp(drag.pitch + tilt / 320, -0.4, 0.4),
+      };
+      start();
+    });
+    // This event comes after each end of a drag, also when the browser stops it.
+    canvas.addEventListener("lostpointercapture", (event) => {
+      if (event.pointerId !== drag?.id) return;
+      drag = undefined;
+      start();
+    });
+
+    new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
+      if (visible) start();
+    }).observe(canvas);
+    addEventListener("resize", start);
+
+    draw();
+    setPlaying(!reduced.matches);
+    root.classList.add("ready");
+  }
+</script>
+
+<style>
+  .frame-loop {
+    position: relative;
+  }
+  .frame-loop canvas {
+    width: 100%;
+    height: auto;
+    cursor: grab;
+    touch-action: pan-y pinch-zoom;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .frame-loop canvas:active {
+    cursor: grabbing;
+  }
+  .frame-loop img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: auto;
+  }
+  .frame-loop button {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    min-width: var(--target);
+    min-height: var(--target);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+  }
+  .frame-loop:not(.ready) button {
+    visibility: hidden;
+  }
+  .frame-loop button:hover {
+    background: var(--surface);
+    color: var(--text);
+  }
+  .frame-loop:not(.playing) .pause,
+  .frame-loop.playing .play {
+    display: none;
+  }
+  /* The drawing is made for the dark page, so it keeps its own background. */
+  @media (forced-colors: active) {
+    .frame-loop :is(canvas, img) {
+      forced-color-adjust: none;
+      background: var(--bg);
+    }
+    .frame-loop button {
+      background: Canvas;
+      color: CanvasText;
+    }
+  }
+  @media (max-width: 46rem) {
+    .frame-loop {
+      max-width: 28rem;
+      margin-inline: auto;
+    }
+  }
+</style>

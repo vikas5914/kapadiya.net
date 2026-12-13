@@ -76,15 +76,16 @@ if (title && title !== metaData.title && pageType !== "article") {
   }}
   extend={{
     link: [
-      { rel: "icon", type: "image/png", sizes: "192x192", href: "/seal-icon-192.png" },
-      { rel: "icon", type: "image/png", sizes: "32x32", href: "/seal-icon-32.png" },
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "icon", type: "image/png", sizes: "192x192", href: "/icon-192.png" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/icon-32.png" },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/site.webmanifest" },
     ],
     meta: [
       {
         property: "og:logo",
-        content: new URL("/seal-icon-192.png", metaData.baseUrl).href,
+        content: new URL("/icon-192.png", metaData.baseUrl).href,
       },
     ],
   }}

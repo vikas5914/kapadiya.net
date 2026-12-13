@@ -381,9 +381,8 @@ const link = tweet ? trailingLink(tweet) : undefined;
     max-width: none;
     width: 100%;
     box-sizing: border-box;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    background: white;
+    border-radius: var(--radius);
+    background: var(--surface);
     padding: 1rem 1.125rem 0.875rem;
   }
 
@@ -400,6 +399,10 @@ const link = tweet ? trailingLink(tweet) : undefined;
 
   .tweet-card__body + .tweet-card__link {
     margin-top: 0.75rem;
+  }
+
+  .tweet-card img {
+    padding: 0;
   }
 
   .tweet-card img:not(.tweet-card__quote-img) {
@@ -420,27 +423,27 @@ const link = tweet ? trailingLink(tweet) : undefined;
     margin: 0 0 0.35rem;
     font-size: 0.95rem;
     font-weight: 600;
-    color: var(--ink);
+    color: var(--text);
   }
 
   .tweet-missing__body {
     margin: 0 0 0.75rem;
     font-size: 0.875rem;
-    color: var(--ink-soft);
+    color: var(--text-muted);
   }
 
   .tweet-missing__link {
     display: inline-flex;
     min-height: 44px;
     align-items: center;
-    color: var(--burnt);
+    color: var(--text);
     font-size: 0.8125rem;
     font-weight: 600;
     text-decoration: none;
   }
 
   .tweet-missing__link:hover {
-    color: var(--ink);
+    text-decoration: underline;
   }
 
   .tweet-card__header {
@@ -466,7 +469,7 @@ const link = tweet ? trailingLink(tweet) : undefined;
     border-radius: 9999px;
     object-fit: cover;
     flex-shrink: 0;
-    background: var(--tint);
+    background: var(--bg);
   }
 
   .tweet-card__meta {
@@ -482,7 +485,7 @@ const link = tweet ? trailingLink(tweet) : undefined;
     gap: 0.25rem;
     font-size: 0.9375rem;
     font-weight: 700;
-    color: var(--ink);
+    color: var(--text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -491,13 +494,13 @@ const link = tweet ? trailingLink(tweet) : undefined;
   .tweet-card__badge {
     width: 1.1em;
     height: 1.1em;
-    color: #1d9bf0;
+    color: #63b3f7;
     flex-shrink: 0;
   }
 
   .tweet-card__handle {
     font-size: 0.875rem;
-    color: var(--ink-soft);
+    color: var(--text-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -505,7 +508,7 @@ const link = tweet ? trailingLink(tweet) : undefined;
 
   .tweet-card__x {
     flex-shrink: 0;
-    color: var(--ink-soft);
+    color: var(--text-muted);
     width: 44px;
     height: 44px;
     display: inline-flex;
@@ -519,7 +522,7 @@ const link = tweet ? trailingLink(tweet) : undefined;
   }
 
   .tweet-card__x:hover {
-    color: var(--ink);
+    color: var(--text);
   }
 
   .tweet-card__body {
@@ -528,13 +531,12 @@ const link = tweet ? trailingLink(tweet) : undefined;
     overflow-wrap: anywhere;
     font-size: 1.0625rem;
     line-height: 1.5;
-    color: var(--ink);
+    color: var(--text);
   }
 
   .tweet-card__media {
     margin-top: 0.75rem;
-    border: 1px solid var(--line-soft);
-    border-radius: 9px;
+    border-radius: var(--radius);
     overflow: hidden;
   }
 
@@ -558,9 +560,8 @@ const link = tweet ? trailingLink(tweet) : undefined;
     content: "";
     position: absolute;
     inset: 0;
-    border: 3px solid var(--yellow);
-    outline: 2px solid var(--ink);
-    outline-offset: -5px;
+    outline: 3px solid var(--text);
+    outline-offset: -3px;
   }
 
   .tweet-card__media img {
@@ -575,15 +576,14 @@ const link = tweet ? trailingLink(tweet) : undefined;
     display: block;
     margin-top: 0.75rem;
     padding: 0.75rem;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    background: var(--paper);
+    border-radius: var(--radius);
+    background: var(--bg);
     text-decoration: none;
     color: inherit;
   }
 
-  .tweet-card__quote:hover {
-    border-color: var(--ink);
+  .tweet-card__quote:hover strong {
+    text-decoration: underline;
   }
 
   .tweet-card__quote-author {
@@ -591,7 +591,7 @@ const link = tweet ? trailingLink(tweet) : undefined;
     align-items: center;
     gap: 0.4rem;
     font-size: 0.8125rem;
-    color: var(--ink-soft);
+    color: var(--text-muted);
     margin-bottom: 0.35rem;
   }
 
@@ -603,7 +603,7 @@ const link = tweet ? trailingLink(tweet) : undefined;
   }
 
   .tweet-card__quote-author strong {
-    color: var(--ink);
+    color: var(--text);
     font-weight: 700;
   }
 
@@ -613,7 +613,7 @@ const link = tweet ? trailingLink(tweet) : undefined;
     overflow-wrap: anywhere;
     font-size: 0.9375rem;
     line-height: 1.45;
-    color: var(--ink-soft);
+    color: var(--text-muted);
   }
 
   .tweet-card__quote-img {
@@ -621,7 +621,6 @@ const link = tweet ? trailingLink(tweet) : undefined;
     width: 100%;
     height: auto;
     margin: 0.65rem 0 0;
-    border: 1px solid var(--line-soft);
   }
 
   .tweet-card__footer {
@@ -630,23 +629,21 @@ const link = tweet ? trailingLink(tweet) : undefined;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
-    margin-top: 0.85rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--line-soft);
+    margin-top: 0.5rem;
     font-size: 0.8125rem;
-    color: var(--ink-soft);
+    color: var(--text-muted);
   }
 
   .tweet-card__date {
     display: inline-flex;
     min-height: 44px;
     align-items: center;
-    color: var(--ink-soft);
+    color: var(--text-muted);
     text-decoration: none;
   }
 
   .tweet-card__date:hover {
-    color: var(--burnt);
+    color: var(--text);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
@@ -657,7 +654,7 @@ const link = tweet ? trailingLink(tweet) : undefined;
   }
 
   .tweet-card__stats strong {
-    color: var(--ink-soft);
+    color: var(--text-muted);
     font-weight: 600;
   }
 </style>

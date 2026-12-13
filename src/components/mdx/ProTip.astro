@@ -14,22 +14,21 @@ const { title = "Pro tip" } = Astro.props;
 <style>
   aside {
     margin: 1.7em 0;
-    padding: 18px 22px;
-    border: 2px solid;
-    border-radius: 9px;
-    background: var(--note);
+    padding: var(--s5) var(--s6);
+    border-radius: var(--radius);
+    background: var(--surface);
     line-height: 1.5;
   }
   b {
     display: block;
     margin-bottom: 0.4em;
-    font: 800 1.12em/1.25 var(--font-display);
+    font: var(--display-weight) 1.12em / 1.25 var(--display);
     letter-spacing: -0.02em;
   }
   aside > :global(:last-child) {
     margin-bottom: 0;
   }
   aside :global(:not(pre) > code) {
-    background: #fff8dc;
+    background: var(--bg);
   }
 </style>

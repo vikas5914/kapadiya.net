@@ -1,83 +1,148 @@
 ---
-import { Image } from "astro:assets";
 import { ArrowUpRight } from "lucide-react";
-import avatar from "@images/seal-avatar.jpg";
 import { socialLinks } from "../config";
 
 const { pathname } = Astro.url;
 const isHome = pathname === "/";
 const isBlog = pathname.startsWith("/blog/");
+const writingCurrent = pathname === "/blog/" ? "page" : isBlog ? "true" : undefined;
 ---
 
-<header id="top">
-  <a class="home" href={isHome ? "#top" : "/"}>
-    <Image src={avatar} alt="" width={45} height={45} densities={[1, 2]} loading="eager" />
-    kapadiya.net
+<header class="mast wrap" id="top">
+  <a class="brand" aria-label="Vikas Kapadiya, home" href={isHome ? "#top" : "/"}>
+    <img src="/frames.svg" width="44" height="44" alt="" />
+    <span>Vikas Kapadiya</span>
   </a>
   <nav aria-label="Main">
     <a href={isHome ? "#projects" : "/#projects"}>Projects</a>
-    <a
-      href={isHome ? "#blog" : "/blog/"}
-      aria-current={pathname === "/blog/" ? "page" : isBlog ? "true" : undefined}
-    >
-      Blog
+    <a href={isHome ? "#blog" : "/blog/"} aria-current={isHome ? undefined : writingCurrent}>
+      Writing
     </a>
-    <a href={socialLinks.email}>
-      Email <ArrowUpRight size={16} />
+    <a class="email" href={socialLinks.email}>Email</a>
+    <a class="action" href={socialLinks.github} target="_blank" rel="noopener">
+      GitHub<ArrowUpRight className="linkout" size={18} strokeWidth={1.75} aria-hidden="true" />
     </a>
   </nav>
 </header>
 
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.mast a[href^="#"]')];
+  const sections = links
+    .map((link) => ({ link, target: document.querySelector(link.hash) }))
+    .filter((entry) => entry.target);
+
+  function markSection() {
+    let current: HTMLAnchorElement | undefined;
+    let nearest = -Infinity;
+    for (const { link, target } of sections) {
+      if (!target) continue;
+      const top = target.getBoundingClientRect().top;
+      if (top <= innerHeight / 3 && top > nearest) {
+        current = link;
+        nearest = top;
+      }
+    }
+    // On a tall window the last section cannot scroll up to the line above.
+    const atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    if (atEnd) current = sections.at(-1)?.link;
+    for (const { link } of sections) {
+      if (link === current) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  }
+
+  if (sections.length > 0) {
+    markSection();
+    addEventListener("scroll", markSection, { passive: true });
+    addEventListener("resize", markSection);
+    addEventListener("hashchange", markSection);
+  }
+</script>
+
 <style>
-  header,
-  nav,
-  a {
+  .mast {
     display: flex;
     align-items: center;
-    gap: 0.42em;
-  }
-  header {
     justify-content: space-between;
-    padding: clamp(18px, 3.6vh, 40px) 0;
+    gap: var(--s5);
+    padding-block: var(--s6);
+    font-size: var(--label);
   }
-  nav {
-    gap: clamp(20px, 3vw, 46px);
+  .mast nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2) var(--s6);
   }
-  nav a {
-    min-height: 44px;
+  .mast nav a {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--target);
+    min-height: var(--target);
   }
-  .home {
-    font: 800 23px var(--font-display);
-    letter-spacing: -0.035em;
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s3);
+    font: var(--strong) var(--intro) / 1 var(--display);
+    letter-spacing: -0.025em;
   }
-  .home img {
-    border-radius: 50%;
-    object-fit: cover;
+  .brand span {
+    margin-top: var(--s1);
   }
-  [aria-current] {
-    text-decoration: underline;
-    text-decoration-color: var(--orange);
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.35em;
+  .brand:hover {
+    text-decoration: none;
   }
-  @media (max-width: 580px) {
-    header {
-      padding-block: 12px;
+  .brand img {
+    transition: transform var(--ease);
+  }
+  .brand:hover img {
+    transform: rotate(-6deg);
+  }
+  @media (max-width: 64rem) {
+    .mast nav {
+      column-gap: var(--s5);
     }
-    .home {
-      font-size: 17px;
-      gap: 6px;
+  }
+  @media (max-width: 44rem) {
+    .mast {
+      gap: var(--s2);
+      padding-block: var(--s4);
     }
-    .home img {
-      width: 32px;
-      height: 32px;
+    .mast nav {
+      column-gap: var(--s4);
     }
-    nav {
-      font-size: 15px;
-      gap: 16px;
+    .mast .action {
+      gap: var(--s1);
+      padding-inline: var(--s3);
     }
-    nav a:last-child {
+    .mast .brand {
+      gap: var(--s2);
+    }
+  }
+  @media (max-width: 37rem) {
+    .mast {
+      flex-wrap: wrap;
+    }
+    .mast nav {
+      display: contents;
+    }
+    .mast .brand span,
+    .mast nav a.email {
       display: none;
+    }
+  }
+  @media (max-width: 23rem) {
+    .mast {
+      font-size: var(--caption);
+    }
+    .mast .action {
+      font-size: inherit;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .brand:hover img {
+      transform: none;
     }
   }
 </style>

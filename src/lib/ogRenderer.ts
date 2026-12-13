@@ -3,33 +3,59 @@ import type { RenderFunctionInput } from "astro-takumi";
 
 const h = createElement as (...args: any[]) => ReactNode;
 
+const bracket = (side: "left" | "right") =>
+  h("div", {
+    style: {
+      width: 22,
+      height: 96,
+      borderStyle: "solid",
+      borderColor: "#c6bbfa",
+      borderWidth: side === "left" ? "5px 0 5px 5px" : "5px 5px 5px 0",
+    },
+  });
+
+const homeTitle = [
+  h("div", {}, "I’m building"),
+  h(
+    "div",
+    { style: { display: "flex", alignItems: "center", marginLeft: -14 } },
+    bracket("left"),
+    h("div", { style: { padding: "0 4px" } }, "Sloosh"),
+    bracket("right"),
+  ),
+];
+
 export async function renderOpenGraphImage({
   title,
   description,
   pathname,
 }: RenderFunctionInput): Promise<ReactNode> {
   const isHome = pathname.replaceAll("/", "") === "";
-  const displayTitle = isHome ? "Hey, I’m Vikas Kapadiya" : title.replace(/ \| Vikas Kapadiya$/, "");
+  const displayTitle = title.replace(/ \| Vikas Kapadiya$/, "");
   const summary =
     description && description.length > 130
-      ? `${description.slice(0, 130).replace(/\s+\S*$/, "")}…`
+      ? `${description.slice(0, 130).replace(/\s+\S*$/, "").replace(/[.,:;]+$/, "")}…`
       : description;
-  const titleSize = displayTitle.length > 48 ? "text-[54px]" : "text-[70px]";
+  const titleSize = isHome
+    ? "text-[92px]"
+    : displayTitle.length > 48
+      ? "text-[54px]"
+      : "text-[70px]";
 
   return h(
     "div",
     {
-      tw: "h-full w-full flex items-center bg-[#fdfcf5] text-[#133a35] pl-[64px]",
-      style: { fontFamily: "Hanken Grotesk" },
+      tw: "h-full w-full flex items-center justify-between bg-[#101215] text-[#f3f5fa] px-[64px]",
+      style: { fontFamily: "Spline Sans" },
     },
     h(
       "div",
-      { tw: "flex flex-col justify-between w-[610px] h-full py-[60px]" },
+      { tw: "flex flex-col justify-between w-[690px] h-full py-[60px]" },
       h(
         "div",
         {
-          tw: "text-[28px] font-extrabold tracking-[-0.035em]",
-          style: { fontFamily: "Bricolage Grotesque" },
+          tw: "text-[28px] font-semibold tracking-[-0.025em]",
+          style: { fontFamily: "Anybody" },
         },
         "kapadiya.net",
       ),
@@ -39,21 +65,15 @@ export async function renderOpenGraphImage({
         h(
           "h1",
           {
-            tw: `${titleSize} leading-[1.02] font-extrabold tracking-[-0.04em] m-0`,
-            style: { fontFamily: "Bricolage Grotesque" },
+            tw: `${titleSize} leading-[1.05] font-semibold tracking-[-0.04em] m-0 flex flex-col`,
+            style: { fontFamily: "Anybody" },
           },
-          displayTitle,
-          isHome && h("span", { tw: "text-[#ef6324]" }, "."),
+          ...(isHome ? homeTitle : [displayTitle]),
         ),
-        h("p", { tw: "text-[25px] leading-[1.35] text-[#4b675b] mt-6 mb-0" }, summary),
+        h("p", { tw: "text-[25px] leading-[1.35] text-[#adb5c3] mt-6 mb-0" }, summary),
       ),
-      h("div", { tw: "text-[22px] text-[#4b675b]" }, "Vikas Kapadiya, AI engineer"),
+      h("div", { tw: "text-[22px] text-[#adb5c3]" }, "Vikas Kapadiya, AI engineer"),
     ),
-    h("img", {
-      src: "desk-studio",
-      width: 500,
-      height: 500,
-      style: { marginLeft: 16, mixBlendMode: "multiply" },
-    }),
+    h("img", { src: "frames-mark", width: 320, height: 320 }),
   );
 }

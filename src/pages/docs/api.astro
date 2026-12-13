@@ -8,92 +8,93 @@ const endpoints = ["/api/profile.json", "/api/posts.json", "/api/status", "/open
   title="Public API"
   description="Documentation for the kapadiya.net public content API and WebMCP tools."
 >
-  <header>
-    <h1>Public content API<i>.</i></h1>
+  <header class="wrap">
+    <h1>Public content API</h1>
     <p>
       Read-only profile, project, and writing metadata. No account, API key, or OAuth token is
       required.
     </p>
   </header>
-  <section>
-    <h2>Endpoints</h2>
-    <ul class="prose" role="list">
-      {endpoints.map((path) => (
-        <li>
-          <code>GET</code> <a href={path}>{path}</a>
-        </li>
-      ))}
-    </ul>
-  </section>
-  <section>
-    <h2>WebMCP</h2>
-    <div class="prose">
-      <p>
-        Pages register read-only browser tools for the public profile, blog links, and
-        visible-content search through WebMCP. This static site does not advertise a remote MCP
-        server.
-      </p>
-    </div>
-  </section>
-  <section>
-    <h2>Authentication and usage</h2>
-    <div class="prose">
-      <p>
-        All operations are public and read-only. Agents use the anonymous registration profile and
-        receive no credential. See <a href="/auth.md">auth.md</a> and the
-        <a href="/.well-known/oauth-authorization-server">authorization-server metadata</a> for
-        machine-readable guidance.
-      </p>
-      <p>
-        Content may be used for search and as agent input, but not for model training. The same
-        preference is published in <a href="/robots.txt">robots.txt</a>.
-      </p>
-    </div>
-  </section>
+  <div class="wrap">
+    <section>
+      <h2>Endpoints</h2>
+      <ul class="prose" role="list">
+        {
+          endpoints.map((path) => (
+            <li>
+              <code>GET</code> <a href={path}>{path}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    <section>
+      <h2>WebMCP</h2>
+      <div class="prose">
+        <p>
+          Pages register read-only browser tools for the public profile, blog links, and
+          visible-content search through WebMCP. This static site does not advertise a remote MCP
+          server.
+        </p>
+      </div>
+    </section>
+    <section>
+      <h2>Authentication and usage</h2>
+      <div class="prose">
+        <p>
+          All operations are public and read-only. Agents use the anonymous registration profile
+          and receive no credential. See <a href="/auth.md">auth.md</a> and the{" "}
+          <a href="/.well-known/oauth-authorization-server">authorization-server metadata</a> for
+          machine-readable guidance.
+        </p>
+        <p>
+          Content may be used for search and as agent input, but not for model training. The same
+          preference is published in <a href="/robots.txt">robots.txt</a>.
+        </p>
+      </div>
+    </section>
+  </div>
 </Base>
 
 <style>
   header {
-    padding: clamp(28px, 4vw, 64px) 0 clamp(44px, 5vw, 80px);
-  }
-  h1 {
-    font-size: clamp(42px, 5vw, 76px);
-    text-wrap: balance;
+    padding: var(--s7) 0 var(--s8);
   }
   header p {
     max-width: 52ch;
-    margin-top: 1.2em;
-    font-size: clamp(17px, 1.55vw, 23px);
+    margin-top: var(--s5);
+    font-size: var(--intro);
+    color: var(--text-muted);
   }
   section {
     display: grid;
     grid-template-columns: 34% 1fr;
-    padding: clamp(40px, 5vw, 72px) 0;
-    border-top: 1px solid var(--line);
+    gap: var(--s6);
+    padding-block: var(--s8);
   }
   h2 {
-    padding-right: 1em;
-    font-size: clamp(27px, 2.5vw, 38px);
-    text-wrap: balance;
+    font-size: var(--title);
   }
   .prose {
     max-width: 68ch;
   }
   ul {
-    margin: 0;
-    padding: 0;
     list-style: none;
   }
   li + li {
-    margin-top: 0.7em;
+    margin-top: var(--s3);
+  }
+  li a {
+    overflow-wrap: anywhere;
   }
   .prose > :last-child {
     margin-bottom: 0;
   }
-  @media (max-width: 840px) {
+  @media (max-width: 52.5rem) {
     section {
       grid-template-columns: 1fr;
-      gap: 22px;
+      gap: var(--s5);
+      padding-block: var(--s7);
     }
   }
 </style>

@@ -4,11 +4,11 @@
   "description": "AI engineer building Sloosh, an AI image and video studio. Side projects and field notes on AI agents, TypeScript and macOS.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fdfcf5",
-  "theme_color": "#fdfcf5",
+  "background_color": "#101215",
+  "theme_color": "#101215",
   "icons": [
     {
-      "src": "/seal-icon-192.png",
+      "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
