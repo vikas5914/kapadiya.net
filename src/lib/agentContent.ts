@@ -45,6 +45,11 @@ export async function getPosts() {
   );
 }
 
+/** The home page list, the same in HTML and in Markdown. */
+export async function getRecentPosts() {
+  return (await getPosts()).slice(0, 7);
+}
+
 /** Two or three posts: the third is left out when it shares no tag or category. */
 export async function getRelatedPosts(slug: string) {
   const posts = await getPosts();
@@ -281,7 +286,7 @@ export async function renderBlogIndexMarkdown() {
 }
 
 export async function renderHomeMarkdown() {
-  const posts = (await getPosts()).slice(0, 6).map(serializePost);
+  const posts = (await getRecentPosts()).map(serializePost);
   const profile = getProfilePayload();
 
   return [
