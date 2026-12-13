@@ -25,6 +25,7 @@ const posts = defineCollection({
     category: z.string(),
     tags: z.array(z.string()).optional().default([]),
     featured: z.boolean().optional().default(false),
+    draft: z.boolean().default(false),
     slug: z.string(),
     cover: z.string().optional(),
     excerpt: z.string().optional(),

@@ -1,0 +1,79 @@
+---
+const results = [
+  { method: "clove", times: [0.4, 0.5] },
+  { method: "Rift with --copy-all", times: [14.4, 17.0] },
+  { method: "Lane", times: [21.9, 23.6] },
+  { method: "Rift (default) + install", times: [24.0, 38.4] },
+  { method: "Git + install", times: [25.2, 34.9] },
+];
+const longest = Math.max(...results.flatMap(({ times }) => times));
+---
+
+<figure>
+  <div
+    role="img"
+    aria-label={`Bar chart of the average seconds until a worktree is ready, for the backend and the frontend monorepo. ${results
+      .map(({ method, times }) => `${method}: ${times[0].toFixed(1)} and ${times[1].toFixed(1)}`)
+      .join(". ")}. The table below has the same numbers.`}
+  >
+    {results.map(({ method, times }) => (
+      <div class="group">
+        <strong>{method}</strong>
+        {times.map((seconds, i) => (
+          <div class="row">
+            <span>{i === 0 ? "Backend" : "Frontend"}</span>
+            <span class="track">
+              <span class="bar" style={{ width: `${seconds / longest * 100}%` }}></span>
+            </span>
+            <span>{seconds.toFixed(1)} s</span>
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+  <figcaption>Average time in seconds with dependencies installed. Lower is better.</figcaption>
+</figure>
+
+<style>
+  .group {
+    font-size: var(--label);
+    line-height: 1.5;
+  }
+  .group + .group {
+    margin-top: var(--s4);
+  }
+  strong {
+    display: block;
+    margin-bottom: var(--s1);
+    font-weight: var(--strong);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 4.5em 1fr 3.5em;
+    gap: var(--s3);
+    align-items: center;
+    font-size: var(--caption);
+    font-variant-numeric: tabular-nums;
+  }
+  .row + .row {
+    color: var(--text-muted);
+  }
+  .row > :last-child {
+    text-align: right;
+  }
+  .track {
+    background: var(--surface);
+  }
+  .bar {
+    display: block;
+    min-width: 2px;
+    height: 0.75em;
+    background: currentColor;
+  }
+  @media (forced-colors: active) {
+    .bar {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+</style>

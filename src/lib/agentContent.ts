@@ -40,7 +40,9 @@ export function serializePost(post: Post) {
 }
 
 export async function getPosts() {
-  return sortPosts(await getCollection("posts"));
+  return sortPosts(
+    await getCollection("posts", ({ data }) => import.meta.env.DEV || !data.draft)
+  );
 }
 
 /** Two or three posts: the third is left out when it shares no tag or category. */
@@ -205,22 +207,36 @@ export function jsonResponse(value: unknown) {
   });
 }
 
+// A fence can be indented in a list, or quoted after a ProTip becomes a blockquote.
+const codeFence =
+  /^(?:> ?)?[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^(?:> ?)?[ \t]*\1[`~]*[ \t]*$/gm;
+
+/** Code samples stay as written. Only the text between them is converted. */
 export function toAgentMarkdown(body: string) {
-  return body
+  const quoted = body.replace(
+    /<ProTip\s+title="([^"]+)">\s*([\s\S]*?)\s*<\/ProTip>/g,
+    (_match, title: string, content: string) =>
+      [`> **${title}**`, ...content.trim().split("\n").map((line) => `> ${line}`)].join("\n")
+  );
+  let markdown = "";
+  let end = 0;
+  for (const fence of quoted.matchAll(codeFence)) {
+    markdown += proseToAgentMarkdown(quoted.slice(end, fence.index)) + fence[0];
+    end = fence.index + fence[0].length;
+  }
+  return (markdown + proseToAgentMarkdown(quoted.slice(end))).trim();
+}
+
+function proseToAgentMarkdown(prose: string) {
+  return prose
+    .replace(/^<WorktreeChart\s*\/>[ \t]*$/gm, "")
+    .replace(/^\{\/\*[\s\S]*?\*\/\}[ \t]*$/gm, "")
     .replace(
       /<Tweet\s+id="([^"]+)"\s*\/>/g,
       "[View the referenced post on X](https://x.com/i/web/status/$1)"
     )
-    .replace(
-      /<ProTip\s+title="([^"]+)">\s*([\s\S]*?)\s*<\/ProTip>/g,
-      (_match, title: string, content: string) =>
-        [`> **${title}**`, ...content.trim().split("\n").map((line) => `> ${line}`)].join(
-          "\n"
-        )
-    )
     .replace(/^import\s+.+$/gm, "")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+    .replace(/\n{3,}/g, "\n\n");
 }
 
 export function renderPostMarkdown(post: Post) {
