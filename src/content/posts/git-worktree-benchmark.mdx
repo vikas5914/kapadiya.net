@@ -29,9 +29,9 @@ I timed each tool from the start of the checkout until the dependencies were in 
 | Method | Backend | Frontend |
 | --- | --- | --- |
 | clove | 0.4 s | 0.5 s |
-| Rift `--copy-all` | 14.4 s | 17.0 s |
+| Rift with `--copy-all` | 14.4 s | 17.0 s |
 | Lane | 21.9 s | 23.6 s |
-| Rift + install | 24.0 s | 38.4 s |
+| Rift (default) + install | 24.0 s | 38.4 s |
 | Git + install | 25.2 s | 34.9 s |
 
 Rift let me try it both ways. Copying the frontend with `node_modules` took 17.0 seconds. Leaving it out and running `pnpm install` took 38.4.
@@ -65,9 +65,9 @@ Here’s the drop in free space in MiB for each run.
 | Method | Backend | Frontend |
 | --- | --- | --- |
 | clove | 12, 11, 9 | 25, 10, 10 |
-| Rift (all files) | 75, 104, 82 | 102, 102, 85 |
+| Rift with `--copy-all` | 75, 104, 82 | 102, 102, 85 |
 | Lane | 323, 532, 460 | 335, 355, 336 |
-| Rift + install | 124, 105, 125 | 115, 17, 110 |
+| Rift (default) + install | 124, 105, 125 | 115, 17, 110 |
 | Git + install | 480, 496, 493 | 1019, 389, 378 |
 
 Other programs were using the same disk. The 1019 MiB for Git and 17 MiB for Rift on the frontend are probably noise.
@@ -88,9 +88,9 @@ Here are the individual times in seconds.
 | Method | Backend | Frontend |
 | --- | --- | --- |
 | clove | 0.45, 0.42, 0.38 | 0.59, 0.45, 0.41 |
-| Rift (all files) | 13.26, 16.18, 13.66 | 15.53, 18.02, 17.49 |
+| Rift with `--copy-all` | 13.26, 16.18, 13.66 | 15.53, 18.02, 17.49 |
 | Lane | 19.89, 24.14, 21.78 | 21.96, 24.11, 24.83 |
-| Rift + install | 23.12, 23.85, 25.04 | 33.45, 44.95, 36.91 |
+| Rift (default) + install | 23.12, 23.85, 25.04 | 33.45, 44.95, 36.91 |
 | Git + install | 24.11, 25.45, 26.10 | 33.81, 33.70, 37.06 |
 
 That’s three runs on one Mac. Linux or a different package manager could give you different results.

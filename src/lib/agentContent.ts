@@ -207,8 +207,21 @@ export function jsonResponse(value: unknown) {
   });
 }
 
+const codeFence = /^(`{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm;
+
+/** Code samples stay as written. Only the text between them is converted. */
 export function toAgentMarkdown(body: string) {
-  return body
+  let markdown = "";
+  let end = 0;
+  for (const fence of body.matchAll(codeFence)) {
+    markdown += proseToAgentMarkdown(body.slice(end, fence.index)) + fence[0];
+    end = fence.index + fence[0].length;
+  }
+  return (markdown + proseToAgentMarkdown(body.slice(end))).trim();
+}
+
+function proseToAgentMarkdown(prose: string) {
+  return prose
     .replace(/<WorktreeChart\s*\/>/g, "")
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
     .replace(
@@ -223,8 +236,7 @@ export function toAgentMarkdown(body: string) {
         )
     )
     .replace(/^import\s+.+$/gm, "")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+    .replace(/\n{3,}/g, "\n\n");
 }
 
 export function renderPostMarkdown(post: Post) {

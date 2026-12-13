@@ -70,4 +70,10 @@ const longest = Math.max(...results.flatMap(({ times }) => times));
     height: 0.75em;
     background: currentColor;
   }
+  @media (forced-colors: active) {
+    .bar {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
 </style>
