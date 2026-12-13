@@ -355,7 +355,13 @@ a:hover .linkout {
 .prose {
   font-size: var(--body);
   line-height: 1.65;
+  letter-spacing: 0.005em;
   overflow-wrap: break-word;
+}
+
+/* Browsers turn ligatures off when the letter spacing is not zero. */
+:where(.prose) :is(code, pre) {
+  letter-spacing: 0;
 }
 
 :where(.prose) :is(h2, h3, h4) {

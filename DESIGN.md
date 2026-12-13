@@ -147,6 +147,7 @@ All ratios use relative sRGB luminance, rounded to two decimals.
 - Use sentence case. Do not use uppercase labels.
 - Titles use weight 600 and tight spacing. The hero is `clamp(44px, 6.65vw, 96px)` at line height 1.05. On phones the homepage hero is `clamp(40px, 13vw, 80px)`. Article titles are smaller, because they are longer.
 - Keep long text near 65 to 75 characters wide.
+- Long text has a letter spacing of `0.005em`. Code stays at 0, because letter spacing turns its ligatures off.
 
 ## 4. Layout
 
