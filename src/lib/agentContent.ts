@@ -207,33 +207,33 @@ export function jsonResponse(value: unknown) {
   });
 }
 
-const codeFence = /^(`{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm;
+// A fence can be indented in a list, or quoted after a ProTip becomes a blockquote.
+const codeFence =
+  /^(?:> ?)?[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^(?:> ?)?[ \t]*\1[`~]*[ \t]*$/gm;
 
 /** Code samples stay as written. Only the text between them is converted. */
 export function toAgentMarkdown(body: string) {
+  const quoted = body.replace(
+    /<ProTip\s+title="([^"]+)">\s*([\s\S]*?)\s*<\/ProTip>/g,
+    (_match, title: string, content: string) =>
+      [`> **${title}**`, ...content.trim().split("\n").map((line) => `> ${line}`)].join("\n")
+  );
   let markdown = "";
   let end = 0;
-  for (const fence of body.matchAll(codeFence)) {
-    markdown += proseToAgentMarkdown(body.slice(end, fence.index)) + fence[0];
+  for (const fence of quoted.matchAll(codeFence)) {
+    markdown += proseToAgentMarkdown(quoted.slice(end, fence.index)) + fence[0];
     end = fence.index + fence[0].length;
   }
-  return (markdown + proseToAgentMarkdown(body.slice(end))).trim();
+  return (markdown + proseToAgentMarkdown(quoted.slice(end))).trim();
 }
 
 function proseToAgentMarkdown(prose: string) {
   return prose
-    .replace(/<WorktreeChart\s*\/>/g, "")
-    .replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
+    .replace(/^<WorktreeChart\s*\/>[ \t]*$/gm, "")
+    .replace(/^\{\/\*[\s\S]*?\*\/\}[ \t]*$/gm, "")
     .replace(
       /<Tweet\s+id="([^"]+)"\s*\/>/g,
       "[View the referenced post on X](https://x.com/i/web/status/$1)"
-    )
-    .replace(
-      /<ProTip\s+title="([^"]+)">\s*([\s\S]*?)\s*<\/ProTip>/g,
-      (_match, title: string, content: string) =>
-        [`> **${title}**`, ...content.trim().split("\n").map((line) => `> ${line}`)].join(
-          "\n"
-        )
     )
     .replace(/^import\s+.+$/gm, "")
     .replace(/\n{3,}/g, "\n\n");
