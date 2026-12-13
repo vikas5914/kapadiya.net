@@ -3,10 +3,10 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Star } from "lucide-react";
 import FrameLoop from "../components/FrameLoop.astro";
 import Base from "../layouts/Base.astro";
 import { metaData, projects, socialLinks } from "../config";
-import { getPosts, serializePost } from "../lib/agentContent";
+import { getRecentPosts, serializePost } from "../lib/agentContent";
 import { formatDate } from "../lib/formatDate";
 
-const posts = (await getPosts()).slice(0, 7).map(serializePost);
+const posts = (await getRecentPosts()).map(serializePost);
 ---
 
 <Base title={metaData.title} description={metaData.description}>
