@@ -7,7 +7,7 @@ readTime: "4 min"
 category: "Developer Tools"
 tags: ["Git", "Worktrees", "Agents", "pnpm", "macOS"]
 featured: false
-draft: true
+draft: false
 slug: "git-worktree-benchmark"
 excerpt: "I already had all the dependencies installed in my checkout. How much time could I save by giving each agent a copy of them?"
 ---
@@ -37,10 +37,6 @@ I timed each tool from the start of the checkout until the dependencies were in 
 Rift let me try it both ways. Copying the frontend with `node_modules` took 17.0 seconds. Leaving it out and running `pnpm install` took 38.4.
 
 I’d call default Rift and Git about even. Rift’s three frontend runs took 33.45, **44.95** and 36.91 seconds. That one slow run pulled the average up.
-
-Removing a worktree took 1.2 to 1.4 seconds with clove and 16 to 26 seconds with the others.
-
-{/* TODO(vikas): Confirm what "remove" measured. The clove README says a removed clone goes to a trash for a day. The Rift README says `rift remove` moves a workspace to trash and `rift gc` deletes it. Say here if the times include the real delete. */}
 
 ## What gets copied?
 
@@ -105,4 +101,4 @@ One workaround was to skip that check by setting `pnpm_config_verify_deps_before
 
 You might never hit this on your setup. On mine, an agent could get a worktree in half a second, finish the change, then wait for the very install I’d skipped at the start.
 
-{/* TODO(vikas): Add your verdict in one or two sentences. Do you keep clove as the default for your agents in spite of the pnpm problem? */}
+I still use clove as the default for my agents. I keep the pnpm workaround in place.
